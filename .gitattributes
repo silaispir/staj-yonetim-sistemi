@@ -1,0 +1,10 @@
+# Kaynak dosyalar her platformda LF satır sonuyla saklanır
+* text=auto eol=lf
+*.ps1 text eol=crlf
+
+# İkili dosyalar asla dönüştürülmez
+*.pdf binary
+*.xlsx binary
+*.png binary
+*.jpg binary
+*.ico binary
