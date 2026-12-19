@@ -2,40 +2,62 @@
 {% block title %}Ana sayfa{% endblock %}
 {% block content %}
 <section class="hero">
-  <div>
+  <div class="hero-in" data-stagger>
+    {% if windows %}<span class="chip-live">Sıradaki dönem: {{ windows[0].name }}, {{ fmt(windows[0].start).rsplit(' ', 1)[0] }}</span>{% endif %}
     <h1>Staj sürecinin tamamı tek bir yerde</h1>
-    <p>Başvurunuzu yükleyin; sistem evrakınızı saniyeler içinde 28 maddeye göre kontrol etsin. Eksik varsa firmaya gidip gelmeden önce öğrenin. Onay, sigorta, staj defteri ve değerlendirme adımlarını buradan takip edin.</p>
+    <p class="lead">Başvurunuzu yükleyin; sistem evrakınızı saniyeler içinde 28 maddeye göre kontrol etsin. Eksik varsa firmaya gidip gelmeden önce öğrenin. Onay, sigorta, staj defteri ve değerlendirme adımlarını buradan takip edin.</p>
     <div class="row">
       {% if user and user.is_staff %}
-        <a class="btn btn-primary" href="/komisyon">Komisyon paneli</a>
+        <a class="btn btn-primary" href="/komisyon">Komisyon paneline git</a>
+        <a class="btn" href="/komisyon/basvurular?durum=incelemede">İnceleme bekleyenler</a>
       {% elif user %}
         <a class="btn btn-primary" href="/basvurularim">Başvurularım</a>
-        <a class="btn" href="/basvuru/yeni">Yeni başvuru</a>
+        <a class="btn" href="/basvuru/yeni"><svg class="icon"><use href="#i-upload"/></svg>Yeni başvuru</a>
       {% else %}
         <a class="btn btn-primary" href="/kayit">Kayıt ol ve başvur</a>
         <a class="btn" href="/giris">Giriş yap</a>
       {% endif %}
     </div>
   </div>
-  <div class="card">
-    <h3><svg class="icon"><use href="#i-calendar"/></svg> Staj dönemleri</h3>
-    <ul class="checks">
-      {% for w in windows %}<li><span class="mark mark-gecti">✓</span><div><div class="t">{{ w.name }}</div><div class="m">{{ fmt(w.start) }} – {{ fmt(w.end) }}</div></div></li>{% endfor %}
-    </ul>
-    <a href="/takvim">İş günü hesaplayıcı →</a>
+
+  {# Canlı ön kontrol gösterimi: örnek bir formun 28 maddeden geçişi (sahte veri) #}
+  <div class="shell scan" data-scan aria-label="Ön kontrolün nasıl çalıştığını gösteren canlandırma">
+    <div class="inner">
+      <div class="scan-file">
+        <span class="f-ic"><svg class="icon"><use href="#i-file"/></svg></span>
+        <div><div class="f-n">staj_basvuru_formu.pdf</div><div class="f-m">STJ-F01 Rev.4 · 1 sayfa · örnek belge</div></div>
+        <span class="f-state badge badge-amber">Kontrol ediliyor</span>
+      </div>
+      <div class="scan-meter"><div class="ticks">{% for c in checks %}<i class="gecti"></i>{% endfor %}</div><span class="scan-count">{{ checks|length }}/{{ checks|length }}</span></div>
+      <ul class="scan-feed" aria-hidden="true"></ul>
+      <div class="scan-verdict"><span class="mark mark-gecti">✓</span><span>Kritik eksik yok. Bir madde komisyonda elle kontrol edilecek; başvuru komisyona iletildi.</span></div>
+      <ol hidden data-scan-src>{% for title, group, demo in checks %}<li data-g="{{ group }}" data-s="{{ demo }}">{{ title }}</li>{% endfor %}</ol>
+    </div>
   </div>
 </section>
 
-<div class="page-head"><div><h2>Nasıl işler?</h2><p>Sürecin ilk adımları — tamamı için <a href="/surec">Staj Süreci</a> sayfasına bakın.</p></div></div>
-<div class="steps">
-  {% for icon, title, text in steps %}
-  <div class="step"><div class="ic"><svg class="icon icon-lg"><use href="#i-{{ icon }}"/></svg></div><h3>{{ title }}</h3><p>{{ text }}</p></div>
+<div class="shell windows">
+  <div class="w-h"><svg class="icon"><use href="#i-calendar"/></svg>Staj dönemleri</div>
+  {% for w in windows[:2] %}
+    <div><div class="w-n">{{ w.name }}</div><div class="w-d">{{ fmt(w.start) }} – {{ fmt(w.end) }}</div></div>
+  {% else %}
+    <div class="w-d">Yaklaşan staj dönemi yok.</div>
   {% endfor %}
+  <div class="w-a"><a class="btn btn-sm" href="/takvim">İş günü hesapla</a></div>
 </div>
 
-<div class="grid grid-3 stack">
-  <div class="card"><h3><svg class="icon"><use href="#i-cpu"/></svg> Otomatik ön kontrol</h3><p class="muted">Tarih, iş günü, T.C. kimlik no, form sürümü, imza ve kaşe kontrolü. Hatalı tespit olursa gerekçenizle komisyona iletebilirsiniz.</p></div>
-  <div class="card"><h3><svg class="icon"><use href="#i-bell"/></svg> Anlık bildirim</h3><p class="muted">Her durum değişikliğinde uygulama içi, e-posta veya Telegram bildirimi. Kanalı siz seçersiniz.</p></div>
-  <div class="card"><h3><svg class="icon"><use href="#i-chat"/></svg> Staj asistanı</h3><p class="muted">Sağ alttaki asistan yönergeye ve komisyonun önceki cevaplarına göre yanıt verir; tarihleri akademik takvimden hesaplar.</p></div>
+<div class="section-head">
+  <div><h2>Nasıl işler?</h2><p>Başvurunun ilk beş adımı. Tamamı için <a href="/surec">Staj Süreci</a> sayfasına bakın.</p></div>
+</div>
+<ol class="steps">
+  {% for icon, title, text in steps %}
+  <li class="step"><div class="ic"><svg class="icon icon-lg"><use href="#i-{{ icon }}"/></svg></div><h3>{{ title }}</h3><p>{{ text }}</p></li>
+  {% endfor %}
+</ol>
+
+<div class="grid grid-3 features">
+  <div class="card"><h3><svg class="icon"><use href="#i-cpu"/></svg>Otomatik ön kontrol</h3><p class="muted">Tarih, iş günü, T.C. kimlik no, form sürümü, imza ve kaşe kontrolü. Tespit hatalıysa gerekçenizle komisyona iletebilirsiniz.</p></div>
+  <div class="card"><h3><svg class="icon"><use href="#i-bell"/></svg>Anlık bildirim</h3><p class="muted">Her durum değişikliğinde uygulama içi, e-posta veya Telegram bildirimi. Kanalı siz seçersiniz.</p></div>
+  <div class="card"><h3><svg class="icon"><use href="#i-sparkle"/></svg>Staj asistanı</h3><p class="muted">Sağ alttaki asistan yönergeye ve komisyonun önceki cevaplarına göre yanıt verir; tarihleri akademik takvimden hesaplar.</p></div>
 </div>
 {% endblock %}

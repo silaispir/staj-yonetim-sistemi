@@ -6,16 +6,67 @@
 <input type="hidden" name="csrf_token" value="{{ csrf }}">
 {%- endmacro %}
 
+{# Ön kontrolün çentik çubuğu: her madde bir çentik (geçti / eksik / komisyon kontrolü) #}
+{% macro ticks(r, size='') -%}
+<div class="ticks {{ size }}" data-reveal role="img" aria-label="{{ r.summary.gecti }} geçti, {{ r.summary.kaldi }} eksik, {{ r.summary.belirsiz }} komisyon kontrolü">
+  {%- for c in r.results %}<i class="{{ c.status }}" title="{{ c.title }}"></i>{% endfor -%}
+</div>
+{%- endmacro %}
+
+{# Staj sürecim — Onboarding Checklist uyarlaması. Durum → (tamamlanan adım, şu anki adım, hata mı) #}
+{% set JOURNEY = [
+  ('Başvuru yüklendi', 'Belgeler sisteme alındı'),
+  ('Ön kontrol', '28 maddelik otomatik kontrol'),
+  ('Komisyon incelemesi', 'Evraklar staj komisyonunda'),
+  ('Sigorta girişi', 'Staj bürosu SGK girişini yapar'),
+  ('Staj', 'İşyerinde staj'),
+  ('Staj defteri', 'Defter yüklenir ve incelenir'),
+  ('Staj onayı', 'Komisyon stajı onaylar'),
+  ('Danışman notu', 'Danışman OBS\'ye not girer'),
+] %}
+{% set JMAP = {
+  'yz_duzeltme': (1, 1, True), 'incelemede': (2, 2, False), 'duzeltme_istendi': (2, 2, True),
+  'onaylandi': (3, 3, False), 'staj_burosunda': (3, 3, False), 'stajda': (4, 4, False),
+  'defter_incelemede': (5, 5, False), 'defter_duzeltme': (5, 5, True),
+  'staj_onaylandi': (7, 7, False), 'aktarildi': (7, 7, False),
+} %}
+{% macro journey(app, title='Staj sürecim', open=True) -%}
+{% set j = JMAP.get(app.status.value) %}
+{% if j %}
+{% set done, cur, err = j %}
+<details class="card journey" {% if open %}open{% endif %}>
+  <summary>
+    <svg class="icon chev"><use href="#i-chevron"/></svg>
+    <span class="j-title">{{ title }}</span>
+    <span class="ticks" aria-hidden="true">{% for _ in JOURNEY %}<i class="{% if loop.index0 < done %}done{% elif loop.index0 == cur %}cur{% if err %} err{% endif %}{% endif %}"></i>{% endfor %}</span>
+    <span class="j-count">{{ done }}/{{ JOURNEY|length }}</span>
+  </summary>
+  <ol class="j-list">
+    {% for t, s in JOURNEY %}
+      {% set state = 'done' if loop.index0 < done else ('cur' ~ (' err' if err else '') if loop.index0 == cur else '') %}
+      <li class="{{ state }}" {% if loop.index0 == cur %}aria-current="step"{% endif %}>
+        <span class="j-ic">{% if loop.index0 < done %}<svg class="icon"><use href="#i-ok"/></svg>{% elif loop.index0 == cur and err %}<svg class="icon"><use href="#i-x"/></svg>{% else %}{{ loop.index }}{% endif %}</span>
+        <span><span class="j-t">{{ t }}</span><span class="j-s">{{ app.status.label if loop.index0 == cur else s }}</span></span>
+      </li>
+    {% endfor %}
+  </ol>
+</details>
+{% endif %}
+{%- endmacro %}
+
 {% macro report(r, show_extracted=False) -%}
 {% if not r %}
   <p class="muted">Ön kontrol raporu yok.</p>
 {% else %}
-  <div class="report-summary">
-    <span class="pill pill-ok">✓ {{ r.summary.gecti }} geçti</span>
-    <span class="pill pill-fail">✕ {{ r.summary.kaldi }} eksik</span>
-    <span class="pill pill-unk">? {{ r.summary.belirsiz }} komisyon kontrolü</span>
-    <span class="spacer"></span>
-    <small class="muted">Toplam {{ r.total }} madde · {{ r.created_at|replace('T', ' ') }} · kontrol: {{ r.provider }}{% if r.is_scanned %} · taranmış belge{% endif %}</small>
+  <div class="report-top well">
+    <div class="score">{{ r.summary.gecti }}<small class="muted">/{{ r.total }}</small></div>
+    {{ ticks(r) }}
+    <div class="report-legend">
+      <span class="l-ok">{{ r.summary.gecti }} geçti</span>
+      <span class="l-fail">{{ r.summary.kaldi }} eksik</span>
+      <span class="l-unk">{{ r.summary.belirsiz }} komisyon kontrolü</span>
+      <span class="l-meta">{{ r.created_at|replace('T', ' ') }} · {{ r.provider }}{% if r.is_scanned %} · taranmış belge{% endif %}</span>
+    </div>
   </div>
   {% if r.ai_notes %}
     <div class="alert alert-info"><strong>Yapay zekâ gözlemleri:</strong><ul>{% for n in r.ai_notes %}<li>{{ n }}</li>{% endfor %}</ul></div>
@@ -60,21 +111,21 @@
 {%- endmacro %}
 
 {% macro documents(app, staff=False) -%}
-<table>
-  <thead><tr><th>Belge</th><th>Dosya</th><th>Yükleme</th><th></th></tr></thead>
-  <tbody>
+<ul class="docs">
   {% for d in app.documents|reverse %}
-    <tr>
-      <td>{{ d.kind.label }}{% if not d.is_active %} <span class="tag">eski sürüm</span>{% endif %}</td>
-      <td>{{ d.original_name }}<br><small class="muted">{{ (d.size / 1024)|round(1) }} KB{% if d.page_count %} · {{ d.page_count }} sayfa{% endif %}</small></td>
-      <td><small>{{ d.uploaded_at|trdate }}</small></td>
-      <td><a class="btn btn-sm" href="/dosya/{{ d.id }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-download"/></svg>Aç</a></td>
-    </tr>
+    <li class="{% if not d.is_active %}old{% endif %}">
+      <span class="d-ic"><svg class="icon"><use href="#i-file"/></svg></span>
+      <div class="d-b">
+        <div class="d-t">{{ d.kind.label }}{% if not d.is_active %} <span class="tag">eski sürüm</span>{% endif %}</div>
+        <div class="d-n">{{ d.original_name }}</div>
+        <div class="d-m">{{ (d.size / 1024)|round(1) }} KB{% if d.page_count %} · {{ d.page_count }} sayfa{% endif %} · {{ d.uploaded_at|trdate }}</div>
+      </div>
+      <a class="btn btn-sm" href="/dosya/{{ d.id }}" target="_blank" rel="noopener" aria-label="{{ d.kind.label }} belgesini aç"><svg class="icon"><use href="#i-download"/></svg>Aç</a>
+    </li>
   {% else %}
-    <tr><td colspan="4" class="muted">Belge yok.</td></tr>
+    <li class="muted">Belge yok.</li>
   {% endfor %}
-  </tbody>
-</table>
+</ul>
 {%- endmacro %}
 
 {% macro logbook(s) -%}

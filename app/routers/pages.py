@@ -12,6 +12,7 @@ from app.database import get_db
 from app.models import KnowledgeItem, Notification, Question, User, utcnow
 from app.security import current_user, require_user
 from app.services.calendar import fmt, get_calendar
+from app.services.document_checks import CHECKS
 from app.web import render
 
 router = APIRouter()
@@ -40,7 +41,9 @@ DOCUMENTS = [
 @router.get("/")
 def home(request: Request, user: User | None = Depends(current_user)):
     cal = get_calendar()
-    return render(request, "pages/home.html", user=user, steps=PROCESS_STEPS[:5], windows=cal.upcoming_windows(), fmt=fmt)
+    # Ana sayfadaki canlandırma için gerçek kontrol listesi; örnekte kaşe "komisyon kontrolü"ne düşer
+    checks = [(c.title, c.group, "belirsiz" if c.id == "firma_kase" else "gecti") for c in CHECKS]
+    return render(request, "pages/home.html", user=user, steps=PROCESS_STEPS[:5], windows=cal.upcoming_windows(), fmt=fmt, checks=checks)
 
 
 @router.get("/surec")

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/macros.html" import status, csrf_field, report, timeline, documents, logbook %}
+{% from "partials/macros.html" import status, csrf_field, report, timeline, documents, logbook, journey %}
 {% block title %}{{ app.student.full_name }} — Başvuru #{{ app.id }}{% endblock %}
 {% block content %}
 {% set S = AppStatus %}
@@ -13,6 +13,7 @@
 
 <div class="split">
   <div class="stack">
+    {{ journey(app, title="Süreç", open=False) }}
     {# ---------------- Evrak kararı ---------------- #}
     {% if app.status == S.INCELEMEDE %}
     <div class="card highlight">
@@ -110,7 +111,7 @@
       </dl>
     </div>
     <div class="card"><h3>Belgeler</h3>{{ documents(app, staff=True) }}</div>
-    <div class="card"><h3>Süreç</h3>{{ timeline(app.history) }}</div>
+    <div class="card"><h3>Hareketler</h3>{{ timeline(app.history) }}</div>
   </aside>
 </div>
 {% endblock %}

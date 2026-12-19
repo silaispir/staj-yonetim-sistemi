@@ -44,9 +44,14 @@
       <div class="field" id="ek2-field"><label for="ek2">Ek-2 Ücret formu (PDF)</label><input id="ek2" type="file" name="ek2" accept="application/pdf"></div>
       <div class="field"><label for="bilgi_excel">Öğrenci bilgi Excel dosyası (XLSX)</label><input id="bilgi_excel" type="file" name="bilgi_excel" accept=".xlsx"></div>
     </fieldset>
-    <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-upload"/></svg>Gönder ve ön kontrolü başlat</button>
+    <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-sparkle"/></svg>Gönder ve ön kontrolü başlat</button>
   </div>
-  <aside class="stack">
+  <aside class="stack sticky">
+    <div class="card no-print">
+      <h3>Formun durumu</h3>
+      <div class="fsteps" data-fsteps><span class="tip" aria-hidden="true"></span><div class="bars"></div><div class="labels"></div></div>
+      <p class="hint">Bölüm tamamlanınca çubuk dolar. Çubuğa tıklayıp o bölüme gidebilirsiniz.</p>
+    </div>
     <div class="card highlight">
       <h3><svg class="icon"><use href="#i-cpu"/></svg> Gönderince ne olacak?</h3>
       <p>Belgeniz 28 maddeye göre otomatik kontrol edilir (yaklaşık birkaç saniye). Kritik eksik yoksa başvurunuz doğrudan komisyona gider; eksik varsa hangi maddenin neden kaldığını görürsünüz.</p>
@@ -54,7 +59,7 @@
     <div class="card">
       <h3>Staj dönemleri</h3>
       <ul>{% for w in windows %}<li>{{ w.name }}: {{ w.start|trdate }} – {{ w.end|trdate }}</li>{% endfor %}</ul>
-      <a href="/takvim" target="_blank">İş günü hesaplayıcı ↗</a>
+      <a href="/takvim" target="_blank" rel="noopener">İş günü hesaplayıcıyı yeni sekmede aç</a>
     </div>
   </aside>
 </form>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/macros.html" import status %}
+{% from "partials/macros.html" import status, ticks %}
 {% block title %}Başvurularım{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -9,12 +9,12 @@
 {% if apps %}
 <div class="card table-wrap">
   <table>
-    <thead><tr><th>#</th><th>Staj</th><th>İşyeri</th><th>Tarihler</th><th>Durum</th><th></th></tr></thead>
+    <thead><tr><th>#</th><th>Staj</th><th>İşyeri</th><th>Tarihler</th><th>Durum</th><th>Ön kontrol</th><th></th></tr></thead>
     <tbody>
     {% for a in apps %}
       <tr><td>{{ a.id }}</td><td>{{ a.internship_type }}</td><td>{{ a.company_name }}</td>
         <td>{{ a.start_date|trdate }} – {{ a.end_date|trdate }}<br><small class="muted">{{ a.workdays }} iş günü</small></td>
-        <td>{{ status(a.status) }}</td><td><a class="btn btn-sm" href="/basvurularim/{{ a.id }}">Ayrıntı</a></td></tr>
+        <td>{{ status(a.status) }}</td><td>{% if a.ai_report %}{{ ticks(a.ai_report, "sm") }}{% endif %}</td><td><a class="btn btn-sm" href="/basvurularim/{{ a.id }}">Ayrıntı</a></td></tr>
     {% endfor %}
     </tbody>
   </table>

@@ -40,6 +40,16 @@ templates.env.globals["AppStatus"] = AppStatus
 templates.env.globals["app_name"] = get_settings().app_name
 
 
+def _asset_version() -> str:
+    """CSS/JS değişince tarayıcı ve service worker önbelleği eski dosyayı göstermesin diye sürüm eki."""
+    static = Path(__file__).parent / "static"
+    files = [*static.glob("css/*.css"), *static.glob("js/*.js")]
+    return format(int(max((f.stat().st_mtime for f in files), default=0)), "x")
+
+
+templates.env.globals["asset_v"] = _asset_version()  # render() dışındaki şablonlar için
+
+
 def render(request: Request, name: str, user: User | None = None, status_code: int = 200, **ctx):
     unread = 0
     with SessionLocal() as db:
@@ -52,7 +62,7 @@ def render(request: Request, name: str, user: User | None = None, status_code: i
         name,
         {"user": user, "csrf": csrf_token(request), "flashes": flashes, "unread": unread,
          "ai_provider": provider, "ai_provider_label": PROVIDERS.get(provider, provider),
-         "ai_external": provider == "claude", **ctx},
+         "ai_external": provider == "claude", "asset_v": _asset_version(), **ctx},
         status_code=status_code,
     )
 

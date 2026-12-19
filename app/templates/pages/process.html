@@ -3,11 +3,11 @@
 {% block content %}
 <div class="page-head"><div><h1>Staj süreci adım adım</h1><p>Başvurudan not girişine kadar yapmanız gerekenler.</p></div>
   <a class="btn no-print" href="/belgeler"><svg class="icon"><use href="#i-download"/></svg>Belgeleri indir</a></div>
-<div class="steps">
+<ol class="steps">
   {% for icon, title, text in steps %}
-  <div class="step"><div class="ic"><svg class="icon icon-lg"><use href="#i-{{ icon }}"/></svg></div><h3>{{ title }}</h3><p>{{ text }}</p></div>
+  <li class="step"><div class="ic"><svg class="icon icon-lg"><use href="#i-{{ icon }}"/></svg></div><h3>{{ title }}</h3><p>{{ text }}</p></li>
   {% endfor %}
-</div>
+</ol>
 <div class="grid grid-2 stack">
   <div class="card">
     <h2>Sık yapılan hatalar</h2>

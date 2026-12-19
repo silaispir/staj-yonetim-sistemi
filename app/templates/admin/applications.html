@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/macros.html" import status as badge, csrf_field %}
+{% from "partials/macros.html" import status as badge, csrf_field, ticks %}
 {% block title %}Başvurular{% endblock %}
 {% block content %}
 {% set S = AppStatus %}
@@ -45,7 +45,7 @@
         <td>{{ a.student.full_name }}<br><small class="muted">{{ a.student.student_no }} · {{ a.internship_type }}</small></td>
         <td>{{ a.company_name }}</td>
         <td>{{ a.start_date|trdate }} – {{ a.end_date|trdate }}<br><small class="muted">{{ a.workdays }} iş günü</small></td>
-        <td>{% if a.ai_report %}<small>✓{{ a.ai_report.summary.gecti }} · ✕{{ a.ai_report.summary.kaldi }} · ?{{ a.ai_report.summary.belirsiz }}</small>{% if a.student_objection %}<br><span class="tag">itiraz var</span>{% endif %}{% endif %}</td>
+        <td>{% if a.ai_report %}{{ ticks(a.ai_report, "sm") }}<small class="muted mono">{{ a.ai_report.summary.gecti }}/{{ a.ai_report.total }}</small>{% if a.student_objection %} <span class="tag">itiraz var</span>{% endif %}{% endif %}</td>
         <td>{{ badge(a.status) }}</td>
         <td><a class="btn btn-sm" href="/komisyon/basvurular/{{ a.id }}">İncele</a></td>
       </tr>

@@ -8,11 +8,11 @@
     <a class="btn" href="/komisyon/denetim">Denetim kaydı</a></div>
 </div>
 
-<div class="grid grid-4">
-  <div class="card stat"><span class="num">{{ total }}</span><span class="lbl">Toplam başvuru</span></div>
-  <div class="card stat"><span class="num">{{ counts.get(AppStatus.INCELEMEDE, 0) }}</span><span class="lbl">İnceleme bekliyor</span></div>
-  <div class="card stat"><span class="num">{{ counts.get(AppStatus.YZ_DUZELTME, 0) + counts.get(AppStatus.DUZELTME_ISTENDI, 0) }}</span><span class="lbl">Öğrencide düzeltmede</span></div>
-  <div class="card stat"><span class="num">{{ counts.get(AppStatus.AKTARILDI, 0) }}</span><span class="lbl">Tamamlanan</span></div>
+<div class="grid grid-4" data-stagger>
+  <div class="card stat"><span class="num" data-count="{{ total }}">{{ total }}</span><span class="lbl">Toplam başvuru</span></div>
+  <div class="card stat accent"><span class="num" data-count="{{ counts.get(AppStatus.INCELEMEDE, 0) }}">{{ counts.get(AppStatus.INCELEMEDE, 0) }}</span><span class="lbl">İnceleme bekliyor</span></div>
+  <div class="card stat">{% set dz = counts.get(AppStatus.YZ_DUZELTME, 0) + counts.get(AppStatus.DUZELTME_ISTENDI, 0) %}<span class="num" data-count="{{ dz }}">{{ dz }}</span><span class="lbl">Öğrencide düzeltmede</span></div>
+  <div class="card stat"><span class="num" data-count="{{ counts.get(AppStatus.AKTARILDI, 0) }}">{{ counts.get(AppStatus.AKTARILDI, 0) }}</span><span class="lbl">Tamamlanan</span></div>
 </div>
 
 <div class="split stack">

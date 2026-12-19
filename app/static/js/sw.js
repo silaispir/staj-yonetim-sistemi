@@ -1,7 +1,7 @@
 // Service worker — PWA: uygulama kabuğunu önbelleğe alır, çevrimdışıyken bilgi sayfalarını gösterir.
 // Kişisel veri içeren sayfalar (başvurular, belgeler) ÖNBELLEĞE ALINMAZ (KVKK).
-const CACHE = "staj-v1";
-const SHELL = ["/", "/surec", "/belgeler", "/takvim", "/static/css/app.css", "/static/js/app.js", "/static/icons/icon.svg"];
+const CACHE = "staj-v2";
+const SHELL = ["/", "/surec", "/belgeler", "/takvim", "/static/css/app.css", "/static/js/app.js", "/static/js/theme.js", "/static/icons/icon.svg"];
 const PUBLIC = new Set(SHELL);
 
 self.addEventListener("install", (e) => {

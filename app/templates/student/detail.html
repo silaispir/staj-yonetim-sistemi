@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/macros.html" import status, csrf_field, report, timeline, documents %}
+{% from "partials/macros.html" import status, csrf_field, report, timeline, documents, journey %}
 {% block title %}Başvuru #{{ app.id }}{% endblock %}
 {% block content %}
 {% set S = AppStatus %}
@@ -63,6 +63,8 @@
       <div class="alert alert-info">Bilgileriniz sigorta girişi için staj bürosuna gönderildi. Staja başlamadan önce e-Devlet'ten <strong>SGK işe giriş bildirgenizi</strong> kontrol edin.</div>
     {% endif %}
 
+    {{ journey(app) }}
+
     {% if app.ai_report %}
     <div class="card">
       <div class="card-head"><h2>Ön kontrol sonucu</h2></div>
@@ -79,7 +81,7 @@
 
   <aside class="stack">
     <div class="card">
-      <h3>Süreç</h3>
+      <h3>Hareketler</h3>
       {{ timeline(app.history) }}
     </div>
     <div class="card">

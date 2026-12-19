@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import logging
+import mimetypes
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -56,6 +57,7 @@ async def security_headers(request: Request, call_next):
     return response
 
 
+mimetypes.add_type("font/woff2", ".woff2")  # Windows kayıt defterinde olmayabilir
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
