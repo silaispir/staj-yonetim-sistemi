@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Gönderimler{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Staj bürosu gönderimleri</h1><p>Her gönderim tek Excel dosyası ve tek e-posta olarak yapılır.</p></div></div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Tarih</th><th>Alıcı</th><th>Öğrenci</th><th></th></tr></thead>
+    <tbody>{% for b in items %}
+      <tr><td>{{ b.id }}</td><td>{{ b.created_at|trdate }}</td><td>{{ b.recipient }}</td>
+        <td>{% for a in b.applications %}<a class="tag" href="/komisyon/basvurular/{{ a.id }}">{{ a.student.full_name }}</a>{% endfor %}</td>
+        <td><a class="btn btn-sm" href="/komisyon/gonderimler/{{ b.id }}/excel"><svg class="icon"><use href="#i-download"/></svg>Excel</a></td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Henüz gönderim yok.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

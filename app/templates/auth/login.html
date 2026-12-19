@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf_field %}
+{% block title %}Giriş{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <h1>Giriş yap</h1>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="post">
+      {{ csrf_field(csrf) }}
+      <div class="field"><label for="email">E-posta</label><input id="email" type="email" name="email" value="{{ email or '' }}" required autocomplete="username"></div>
+      <div class="field"><label for="password">Şifre</label><input id="password" type="password" name="password" required autocomplete="current-password"></div>
+      <button class="btn btn-primary btn-block" type="submit">Giriş yap</button>
+    </form>
+    <p class="muted">Hesabınız yok mu? <a href="/kayit">Öğrenci kaydı oluşturun</a>.</p>
+  </div>
+  <div class="card flat highlight">
+    <h2>Demo hesapları</h2>
+    <p>Sistem demo verisiyle başlar; tüm kişi ve firma bilgileri sahtedir. Hesap bilgileri proje <code>README.md</code> dosyasındadır.</p>
+    <ul>
+      <li><strong>Staj komisyonu</strong> paneli: başvuru inceleme, toplu staj bürosu gönderimi, defter özeti, soru-cevap yönetimi.</li>
+      <li><strong>Öğrenci</strong>: yeni başvuru, ön kontrol sonucu, itiraz, defter yükleme, bildirimler.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

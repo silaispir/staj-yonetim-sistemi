@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Sorularım{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Sorularım</h1><p>Asistana sorduğunuz sorular ve komisyonun yanıtları.</p></div></div>
+<div class="card">
+  {% for q in items %}
+    <div class="todo">
+      <div>
+        <strong>{{ q.text }}</strong>
+        <div class="row"><span class="badge badge-{{ {'yz_yanitladi': 'blue', 'yanit_bekliyor': 'amber', 'dogrulandi': 'green', 'yanitlandi': 'green', 'konu_disi': 'gray'}[q.status.value] }}">{{ {'yz_yanitladi': 'Otomatik yanıt', 'yanit_bekliyor': 'Komisyon yanıtı bekleniyor', 'dogrulandi': 'Yanıt komisyonca doğrulandı', 'yanitlandi': 'Komisyon yanıtladı', 'konu_disi': 'Konu dışı'}[q.status.value] }}</span>
+          <small class="muted">{{ q.created_at|trdate }}</small></div>
+        {% if q.answer %}<p class="muted">{{ q.answer }}</p>{% endif %}
+      </div>
+    </div>
+  {% else %}<p class="muted">Henüz soru sormadınız. Sağ alttaki asistanı kullanabilirsiniz.</p>{% endfor %}
+</div>
+{% endblock %}

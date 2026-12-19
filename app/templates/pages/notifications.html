@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Bildirimler{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Bildirimler</h1><p>Kanal tercihlerinizi <a href="/profil">profilinizden</a> değiştirebilirsiniz.</p></div></div>
+<div class="card">
+  {% for n in items %}
+    <div class="todo">
+      <div><strong>{% if not n.read_at %}<span class="badge badge-blue">yeni</span> {% endif %}{{ n.title }}</strong>
+        <div class="muted">{{ n.body }}</div>
+        <small class="muted">{{ n.created_at|trdate }} · {{ (n.channels or ['web'])|join(', ') }}</small></div>
+      {% if n.link %}<a class="btn btn-sm" href="{{ n.link }}">Git</a>{% endif %}
+    </div>
+  {% else %}<p class="muted">Bildiriminiz yok.</p>{% endfor %}
+</div>
+{% endblock %}

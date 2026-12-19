@@ -1,0 +1,91 @@
+{% macro status(s) -%}
+<span class="badge badge-{{ s.color }}">{{ s.label }}</span>
+{%- endmacro %}
+
+{% macro csrf_field(csrf) -%}
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+{%- endmacro %}
+
+{% macro report(r, show_extracted=False) -%}
+{% if not r %}
+  <p class="muted">Ön kontrol raporu yok.</p>
+{% else %}
+  <div class="report-summary">
+    <span class="pill pill-ok">✓ {{ r.summary.gecti }} geçti</span>
+    <span class="pill pill-fail">✕ {{ r.summary.kaldi }} eksik</span>
+    <span class="pill pill-unk">? {{ r.summary.belirsiz }} komisyon kontrolü</span>
+    <span class="spacer"></span>
+    <small class="muted">Toplam {{ r.total }} madde · {{ r.created_at|replace('T', ' ') }} · kontrol: {{ r.provider }}{% if r.is_scanned %} · taranmış belge{% endif %}</small>
+  </div>
+  {% if r.ai_notes %}
+    <div class="alert alert-info"><strong>Yapay zekâ gözlemleri:</strong><ul>{% for n in r.ai_notes %}<li>{{ n }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  {% set failed = r.results|selectattr('status', 'ne', 'gecti')|list %}
+  {% if failed %}
+    <ul class="checks">
+      {% for c in failed %}
+        <li><span class="mark mark-{{ c.status }}">{{ '✕' if c.status == 'kaldi' else '?' }}</span>
+          <div><div class="t">{{ c.title }} {% if c.severity == 'kritik' %}<span class="tag">kritik</span>{% endif %}</div><div class="m">{{ c.message }}</div></div></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="alert alert-success">Tüm kontroller başarılı.</div>
+  {% endif %}
+  <details class="collapsible">
+    <summary>Tüm kontrol listesini göster ({{ r.total }} madde)</summary>
+    {% for group, items in r.results|groupby('group') %}
+      <div class="group-title">{{ group }}</div>
+      <ul class="checks">
+        {% for c in items %}
+          <li><span class="mark mark-{{ c.status }}">{{ '✓' if c.status == 'gecti' else ('✕' if c.status == 'kaldi' else '?') }}</span>
+            <div><div class="t">{{ c.title }}</div><div class="m">{{ c.message }}{% if c.source != 'kural' %} <span class="tag">{{ c.source }}</span>{% endif %}</div></div></li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+    {% if show_extracted and r.extracted %}
+      <div class="group-title">Belgeden okunan alanlar</div>
+      <dl class="kv">{% for k, v in r.extracted.items() %}<dt>{{ k }}</dt><dd>{{ v or '—' }}</dd>{% endfor %}</dl>
+    {% endif %}
+  </details>
+{% endif %}
+{%- endmacro %}
+
+{% macro timeline(events) -%}
+<ul class="timeline">
+  {% for e in events %}
+    <li><strong>{{ e.to_status.label }}</strong> <span class="when">· {{ e.created_at|trdate }}{% if e.actor %} · {{ e.actor.full_name.split(' (')[0] }}{% endif %}</span>
+      {% if e.note %}<div class="muted">{{ e.note }}</div>{% endif %}</li>
+  {% endfor %}
+</ul>
+{%- endmacro %}
+
+{% macro documents(app, staff=False) -%}
+<table>
+  <thead><tr><th>Belge</th><th>Dosya</th><th>Yükleme</th><th></th></tr></thead>
+  <tbody>
+  {% for d in app.documents|reverse %}
+    <tr>
+      <td>{{ d.kind.label }}{% if not d.is_active %} <span class="tag">eski sürüm</span>{% endif %}</td>
+      <td>{{ d.original_name }}<br><small class="muted">{{ (d.size / 1024)|round(1) }} KB{% if d.page_count %} · {{ d.page_count }} sayfa{% endif %}</small></td>
+      <td><small>{{ d.uploaded_at|trdate }}</small></td>
+      <td><a class="btn btn-sm" href="/dosya/{{ d.id }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-download"/></svg>Aç</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">Belge yok.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{%- endmacro %}
+
+{% macro logbook(s) -%}
+{% if s %}
+  <div class="row"><strong>Ön değerlendirme:</strong>
+    <span class="badge badge-{{ {'uygun': 'green', 'incelenmeli': 'amber', 'yetersiz': 'red'}.get(s.assessment, 'gray') }}">{{ s.assessment }}</span>
+    <small class="muted">· {{ s.analysis.metrics.sayfa }} sayfa · {{ s.analysis.metrics.toplam_kelime }} kelime · özet: {{ s.provider }}</small></div>
+  {% if s.error %}<div class="alert alert-warning">Seçili YZ sağlayıcısına ulaşılamadı; kural tabanlı özet gösteriliyor.</div>{% endif %}
+  <h3>Genel özet</h3>
+  <p>{{ s.overall }}</p>
+  {% if s.technologies %}<p>{% for t in s.technologies %}<span class="tag">{{ t }}</span>{% endfor %}</p>{% endif %}
+  {% if s.concerns %}<div class="alert alert-warning"><strong>Dikkat edilmesi gerekenler:</strong><ul>{% for c in s.concerns %}<li>{{ c }}</li>{% endfor %}</ul></div>{% endif %}
+{% endif %}
+{%- endmacro %}

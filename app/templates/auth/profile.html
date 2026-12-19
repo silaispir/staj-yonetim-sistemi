@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf_field %}
+{% block title %}Profil{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Profil ve bildirim tercihleri</h1><p>Bildirimleri hangi kanaldan almak istediğinizi seçin. Uygulama içi bildirimler her zaman açıktır.</p></div></div>
+<div class="grid grid-2">
+  <div class="card">
+    <dl class="kv">
+      <dt>Ad Soyad</dt><dd>{{ user.full_name }}</dd>
+      <dt>E-posta</dt><dd>{{ user.email }}</dd>
+      {% if user.student_no %}<dt>Öğrenci no</dt><dd>{{ user.student_no }}</dd>
+      <dt>Program</dt><dd>{{ user.program }}</dd><dt>Danışman</dt><dd>{{ user.advisor_name or '—' }}</dd>{% endif %}
+      <dt>KVKK onayı</dt><dd>{{ user.kvkk_consent_at|trdate }}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <form method="post">
+      {{ csrf_field(csrf) }}
+      <div class="field"><label for="phone">Cep telefonu</label><input id="phone" type="text" name="phone" value="{{ user.phone or '' }}"></div>
+      <div class="field"><label class="check"><input type="checkbox" name="notify_email" value="1" {% if user.notify_email %}checked{% endif %}> E-posta ile bildir</label></div>
+      <div class="field"><label class="check"><input type="checkbox" name="notify_telegram" value="1" {% if user.notify_telegram %}checked{% endif %}> Telegram ile bildir</label></div>
+      <div class="field"><label for="tg">Telegram sohbet kimliği (chat id)</label><input id="tg" type="text" name="telegram_chat_id" value="{{ user.telegram_chat_id or '' }}">
+        <div class="hint">Kurumun Telegram botuna <code>/start</code> yazdıktan sonra bot size kimliğinizi gönderir.</div></div>
+      <button class="btn btn-primary" type="submit">Kaydet</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

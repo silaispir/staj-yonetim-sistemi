@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Staj süreci{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Staj süreci adım adım</h1><p>Başvurudan not girişine kadar yapmanız gerekenler.</p></div>
+  <a class="btn no-print" href="/belgeler"><svg class="icon"><use href="#i-download"/></svg>Belgeleri indir</a></div>
+<div class="steps">
+  {% for icon, title, text in steps %}
+  <div class="step"><div class="ic"><svg class="icon icon-lg"><use href="#i-{{ icon }}"/></svg></div><h3>{{ title }}</h3><p>{{ text }}</p></div>
+  {% endfor %}
+</div>
+<div class="grid grid-2 stack">
+  <div class="card">
+    <h2>Sık yapılan hatalar</h2>
+    <ul>
+      <li>Bölüm sayfasındaki <strong>güncel</strong> form yerine eski yıllardan kalma formu kullanmak.</li>
+      <li>Formu LibreOffice/Word'de açıp sayfa düzenini bozmak (form tek sayfa olmalı).</li>
+      <li>İş gününü hesaplarken resmî tatilleri (ör. 15 Temmuz) düşmemek — <a href="/takvim">hesaplayıcıyı</a> kullanın.</li>
+      <li>İşyeri kaşesini veya yetkili imzasını unutmak.</li>
+      <li>Ücretli stajda Ek-2 formunu eklememek.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Kim, ne zaman, ne yapar?</h2>
+    <table>
+      <thead><tr><th>Aşama</th><th>Sorumlu</th></tr></thead>
+      <tbody>
+        <tr><td>Başvuru ve belge yükleme</td><td>Öğrenci</td></tr>
+        <tr><td>Ön kontrol</td><td>Sistem (otomatik)</td></tr>
+        <tr><td>Evrak onayı</td><td>Staj komisyonu</td></tr>
+        <tr><td>Sigorta girişi</td><td>Fakülte staj bürosu</td></tr>
+        <tr><td>Defter yükleme</td><td>Öğrenci</td></tr>
+        <tr><td>Sicil fişi teslimi</td><td>İşyeri (mühürlü zarf)</td></tr>
+        <tr><td>Staj onayı ve aktarım</td><td>Staj komisyonu</td></tr>
+        <tr><td>Not girişi (OBS)</td><td>Danışman</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

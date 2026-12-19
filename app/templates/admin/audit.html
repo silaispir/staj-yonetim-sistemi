@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Denetim kaydı{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Denetim kaydı (KVKK)</h1><p>Kişisel veri içeren kayıtlara ve belgelere yapılan son 300 erişim.</p></div></div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Zaman</th><th>Kullanıcı</th><th>İşlem</th><th>Hedef</th><th>IP</th></tr></thead>
+    <tbody>{% for e in items %}
+      <tr><td><small>{{ e.created_at|trdate }}</small></td><td>{{ e.user.full_name if e.user else '—' }}</td><td><code>{{ e.action }}</code></td><td><small>{{ e.target or '' }}</small></td><td><small>{{ e.ip or '' }}</small></td></tr>
+    {% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

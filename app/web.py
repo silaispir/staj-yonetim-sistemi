@@ -1,0 +1,61 @@
+"""Şablon motoru ve ortak görünüm yardımcıları."""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+from fastapi import Request
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
+from sqlalchemy import func, select
+
+from app.config import get_settings
+from app.database import SessionLocal
+from app.models import AppStatus, Notification, User
+from app.security import csrf_token
+from app.services import settings_store
+from app.services.ai import PROVIDERS
+
+templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+
+
+TRT = timezone(timedelta(hours=3), "TRT")  # Türkiye 2016'dan beri sabit UTC+3
+
+
+def _tr_date(value) -> str:
+    if value is None:
+        return "—"
+    if isinstance(value, datetime):
+        # Veritabanında zaman UTC (saat dilimsiz) tutulur; ekranda Türkiye saati gösterilir
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.astimezone(TRT).strftime("%d.%m.%Y %H:%M")
+    if isinstance(value, date):
+        return value.strftime("%d.%m.%Y")
+    return str(value)
+
+
+templates.env.filters["trdate"] = _tr_date
+templates.env.globals["AppStatus"] = AppStatus
+templates.env.globals["app_name"] = get_settings().app_name
+
+
+def render(request: Request, name: str, user: User | None = None, status_code: int = 200, **ctx):
+    unread = 0
+    with SessionLocal() as db:
+        provider = settings_store.get(db, "ai_provider")
+        if user:
+            unread = db.scalar(select(func.count(Notification.id)).where(Notification.user_id == user.id, Notification.read_at.is_(None))) or 0
+    flashes = request.session.pop("flash", [])
+    return templates.TemplateResponse(
+        request,
+        name,
+        {"user": user, "csrf": csrf_token(request), "flashes": flashes, "unread": unread,
+         "ai_provider": provider, "ai_provider_label": PROVIDERS.get(provider, provider),
+         "ai_external": provider == "claude", **ctx},
+        status_code=status_code,
+    )
+
+
+def redirect(url: str) -> RedirectResponse:
+    return RedirectResponse(url, status_code=303)

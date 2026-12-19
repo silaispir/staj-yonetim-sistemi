@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status as badge, csrf_field %}
+{% block title %}Başvurular{% endblock %}
+{% block content %}
+{% set S = AppStatus %}
+<div class="page-head">
+  <div><h1>Başvurular{% if status %} — {{ status.label }}{% endif %}</h1><p>{{ apps|length }} kayıt</p></div>
+  <form method="get" class="row">
+    <select name="durum" aria-label="Durum">
+      <option value="">Tüm durumlar</option>
+      {% for s in AppStatus %}<option value="{{ s.value }}" {% if status == s %}selected{% endif %}>{{ s.label }}</option>{% endfor %}
+    </select>
+    <input type="search" name="q" value="{{ q }}" placeholder="Ad, numara veya firma" aria-label="Ara">
+    <button class="btn" type="submit"><svg class="icon"><use href="#i-search"/></svg>Filtrele</button>
+  </form>
+</div>
+
+{% if status == S.ONAYLANDI %}
+  <div class="alert alert-info">Sigorta girişi yapılacak öğrencileri seçip <strong>tek Excel + tek e-posta</strong> ile staj bürosuna gönderin. Alıcı adresi <a href="/komisyon/ayarlar">Ayarlar</a>'dan değiştirilebilir.</div>
+{% elif status == S.STAJ_ONAYLANDI %}
+  <div class="alert alert-info">Seçilen öğrenciler danışmanların gördüğü ortak listeye aktarılır ve öğrencilere "danışman not girişi bekleniyor" bildirimi gider.</div>
+{% endif %}
+
+<form method="post" class="card table-wrap">
+  {{ csrf_field(csrf) }}
+  {% if status in (S.ONAYLANDI, S.STAJ_ONAYLANDI) %}
+  <div class="row no-print">
+    <strong><span data-selected-count="ids">0</span> seçili</strong>
+    <span class="spacer"></span>
+    {% if status == S.ONAYLANDI %}
+      <button class="btn btn-primary" type="submit" formaction="/komisyon/staj-burosu-gonder" data-needs-selection data-confirm="Seçili öğrenciler staj bürosuna e-postayla gönderilecek. Onaylıyor musunuz?"><svg class="icon"><use href="#i-send"/></svg>Staj bürosuna gönder</button>
+    {% else %}
+      <button class="btn btn-success" type="submit" formaction="/komisyon/aktar" data-needs-selection data-confirm="Seçili öğrenciler danışman listesine aktarılacak. Onaylıyor musunuz?">Danışman listesine aktar</button>
+    {% endif %}
+  </div>
+  {% endif %}
+  <table>
+    <thead><tr>
+      {% if status in (S.ONAYLANDI, S.STAJ_ONAYLANDI) %}<th><input type="checkbox" data-check-all="ids" aria-label="Tümünü seç"></th>{% endif %}
+      <th>Öğrenci</th><th>İşyeri</th><th>Tarihler</th><th>Ön kontrol</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+    {% for a in apps %}
+      <tr>
+        {% if status in (S.ONAYLANDI, S.STAJ_ONAYLANDI) %}<td><input type="checkbox" name="ids" value="{{ a.id }}" aria-label="Seç"></td>{% endif %}
+        <td>{{ a.student.full_name }}<br><small class="muted">{{ a.student.student_no }} · {{ a.internship_type }}</small></td>
+        <td>{{ a.company_name }}</td>
+        <td>{{ a.start_date|trdate }} – {{ a.end_date|trdate }}<br><small class="muted">{{ a.workdays }} iş günü</small></td>
+        <td>{% if a.ai_report %}<small>✓{{ a.ai_report.summary.gecti }} · ✕{{ a.ai_report.summary.kaldi }} · ?{{ a.ai_report.summary.belirsiz }}</small>{% if a.student_objection %}<br><span class="tag">itiraz var</span>{% endif %}{% endif %}</td>
+        <td>{{ badge(a.status) }}</td>
+        <td><a class="btn btn-sm" href="/komisyon/basvurular/{{ a.id }}">İncele</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">Kayıt bulunamadı.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</form>
+{% endblock %}

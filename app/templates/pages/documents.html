@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Belgeler{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Staj belgeleri</h1><p>Her zaman bu sayfadaki güncel sürümleri kullanın. Eski sürümler ön kontrolde otomatik reddedilir.</p></div></div>
+<div class="card">
+  <table>
+    <thead><tr><th>Belge</th><th>Kimler için</th><th></th></tr></thead>
+    <tbody>
+    {% for name, who, url in documents %}
+      <tr><td><svg class="icon"><use href="#i-file"/></svg> {{ name }}</td><td>{{ who }}</td>
+        <td><a class="btn btn-sm" href="{{ url }}" download><svg class="icon"><use href="#i-download"/></svg>İndir</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="alert alert-info stack">Staj sicil fişi öğrenciye verilmez; işyerine komisyon tarafından iletilir ve işyerince mühürlü zarfla geri gönderilir.</div>
+{% endblock %}

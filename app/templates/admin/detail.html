@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status, csrf_field, report, timeline, documents, logbook %}
+{% block title %}{{ app.student.full_name }} — Başvuru #{{ app.id }}{% endblock %}
+{% block content %}
+{% set S = AppStatus %}
+{% set form_doc = app.active_doc(DocKind.BASVURU_FORMU) %}
+{% set log_doc = app.active_doc(DocKind.STAJ_DEFTERI) %}
+<div class="page-head">
+  <div><h1>{{ app.student.full_name }} <small class="muted">#{{ app.id }}</small></h1>
+    <p>{{ app.student.student_no }} · {{ app.internship_type }} · {{ app.company_name }} · {{ app.start_date|trdate }} – {{ app.end_date|trdate }} ({{ app.workdays }} iş günü)</p></div>
+  {{ status(app.status) }}
+</div>
+
+<div class="split">
+  <div class="stack">
+    {# ---------------- Evrak kararı ---------------- #}
+    {% if app.status == S.INCELEMEDE %}
+    <div class="card highlight">
+      <h2>Evrak kararı</h2>
+      {% if app.student_objection %}<div class="alert alert-warning"><strong>Öğrenci itirazı:</strong> {{ app.student_objection }}<br><small>Ön kontrolde eksik bulunmuştu; öğrenci yine de komisyona iletti. Belgeyi elle kontrol edin.</small></div>{% endif %}
+      <form method="post" action="/komisyon/basvurular/{{ app.id }}/karar">
+        {{ csrf_field(csrf) }}
+        <div class="field"><label for="note">Öğrenciye not (düzeltme isterken zorunlu)</label><textarea id="note" name="note" placeholder="Örn: İşyeri kaşesi okunaksız, lütfen yeniden kaşeletip yükleyin."></textarea></div>
+        <div class="row">
+          <button class="btn btn-success" type="submit" name="decision" value="onay"><svg class="icon"><use href="#i-check"/></svg>Evrakları onayla</button>
+          <button class="btn btn-danger" type="submit" name="decision" value="duzeltme">Düzeltme iste</button>
+        </div>
+      </form>
+    </div>
+    {% elif app.status == S.ONAYLANDI %}
+      <div class="alert alert-info">Evraklar onaylandı. <a href="/komisyon/basvurular?durum=onaylandi">Onaylı başvurular</a> listesinden diğerleriyle birlikte staj bürosuna gönderin.</div>
+    {% elif app.status == S.STAJ_BUROSUNDA %}
+    <div class="card highlight">
+      <h2>İmzalı onay belgesini yükle</h2>
+      <p class="muted">Staj bürosu işlemi tamamladıktan sonra imzaladığınız kabul belgesinin taranmış hâlini yükleyin; öğrenci indirip işyerine gösterebilir.</p>
+      <form method="post" action="/komisyon/basvurular/{{ app.id }}/onay-belgesi" enctype="multipart/form-data" class="row">
+        {{ csrf_field(csrf) }}
+        <input type="file" name="belge" accept="application/pdf" required aria-label="Onay belgesi">
+        <button class="btn btn-primary" type="submit">Yükle ve öğrenciye bildir</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {# ---------------- Staj defteri ---------------- #}
+    {% if app.logbook_summary %}
+    <div class="card">
+      <div class="card-head"><h2><svg class="icon"><use href="#i-book"/></svg> Staj defteri özeti</h2>
+        <form method="post" action="/komisyon/basvurular/{{ app.id }}/defter-ozet" class="no-print">{{ csrf_field(csrf) }}<button class="btn btn-sm" type="submit">Yeniden özetle</button></form></div>
+      {{ logbook(app.logbook_summary) }}
+      {% if app.status == S.DEFTER_INCELEMEDE %}
+      <form method="post" action="/komisyon/basvurular/{{ app.id }}/defter-karar">
+        {{ csrf_field(csrf) }}
+        <h3>Sayfa sayfa</h3>
+        {% for p in app.logbook_summary.pages %}
+          <div class="page-item">
+            <span class="pno">Sayfa {{ p.page }}</span>
+            <div>{{ p.summary }}{% if p.concern %}<div class="concern">⚠ {{ p.concern }}</div>{% endif %}</div>
+            <label class="check"><input type="checkbox" name="pages" value="{{ p.page }}" {% if p.concern %}checked{% endif %}> Reddet</label>
+          </div>
+        {% endfor %}
+        <div class="field stack"><label for="lnote">Not</label><textarea id="lnote" name="note" placeholder="Reddedilen sayfalar için açıklama veya onay notu"></textarea></div>
+        <div class="row">
+          <button class="btn btn-success" type="submit" name="decision" value="onay" data-confirm="Staj onaylanacak (seçili sayfalar dikkate alınmaz). Emin misiniz?">Stajı onayla</button>
+          <button class="btn btn-danger" type="submit" name="decision" value="red">Seçili sayfaları reddet, yeniden yüklensin</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if app.status in (S.STAJDA, S.DEFTER_INCELEMEDE, S.DEFTER_DUZELTME, S.STAJ_ONAYLANDI, S.AKTARILDI) %}
+    <div class="card">
+      <h3>Staj sicil fişi (arşiv)</h3>
+      <p class="muted">Mühürlü zarfla gelen sicil fişini tarayıp yükleyin; bir yıl sonra aradığınızda sistemde bulursunuz.</p>
+      <form method="post" action="/komisyon/basvurular/{{ app.id }}/sicil-fisi" enctype="multipart/form-data" class="row">
+        {{ csrf_field(csrf) }}
+        <input type="file" name="belge" accept="application/pdf" required aria-label="Sicil fişi">
+        <button class="btn" type="submit"><svg class="icon"><use href="#i-upload"/></svg>Sicil fişini yükle</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {# ---------------- Ön kontrol ---------------- #}
+    <div class="card">
+      <div class="card-head"><h2>Ön kontrol raporu</h2>
+        <form method="post" action="/komisyon/basvurular/{{ app.id }}/yeniden-kontrol" class="no-print">{{ csrf_field(csrf) }}<button class="btn btn-sm" type="submit" title="Seçili YZ sağlayıcısıyla">Yeniden çalıştır</button></form></div>
+      {{ report(app.ai_report, show_extracted=True) }}
+    </div>
+
+    {% if form_doc %}
+    <div class="card">
+      <div class="card-head"><h2>Başvuru formu</h2><a class="btn btn-sm" href="/dosya/{{ form_doc.id }}" target="_blank" rel="noopener">Yeni sekmede aç</a></div>
+      <iframe class="viewer" src="/dosya/{{ form_doc.id }}" title="Başvuru formu"></iframe>
+    </div>
+    {% endif %}
+  </div>
+
+  <aside class="stack">
+    <div class="card">
+      <h3>Öğrenci ve işyeri</h3>
+      <dl class="kv">
+        <dt>T.C. kimlik no</dt><dd>{{ app.tc_no[:3] }}•••••{{ app.tc_no[-3:] }}</dd>
+        <dt>Telefon</dt><dd>{{ app.phone }}</dd>
+        <dt>E-posta</dt><dd>{{ app.student.email }}</dd>
+        <dt>Danışman</dt><dd>{{ app.student.advisor_name or '—' }}</dd>
+        <dt>Yetkili</dt><dd>{{ app.supervisor_name }}<br><small class="muted">{{ app.supervisor_title }}</small></dd>
+        <dt>Firma</dt><dd>{{ app.company_address }}<br>{{ app.company_phone }} · {{ app.company_email }}</dd>
+        <dt>Cumartesi / Ücret</dt><dd>{{ 'Evet' if app.saturday_included else 'Hayır' }} / {{ 'Evet' if app.paid else 'Hayır' }}</dd>
+        {% if app.batch %}<dt>Staj bürosu</dt><dd>Gönderim #{{ app.batch.id }} · {{ app.batch.created_at|trdate }}</dd>{% endif %}
+      </dl>
+    </div>
+    <div class="card"><h3>Belgeler</h3>{{ documents(app, staff=True) }}</div>
+    <div class="card"><h3>Süreç</h3>{{ timeline(app.history) }}</div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Takvim ve hesaplayıcı{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Akademik takvim ve staj hesaplayıcı</h1><p>{{ cal.year_label }} akademik yılı. Resmî tatiller iş gününden otomatik düşülür.</p></div></div>
+<div class="split">
+  <div class="stack">
+    <div class="card">
+      <h2>Stajım ne zaman biter?</h2>
+      <form method="get" class="grid grid-3">
+        <div class="field"><label for="start">Başlangıç tarihi</label><input id="start" type="date" name="start" value="{{ form.start }}" required></div>
+        <div class="field"><label for="workdays">İş günü</label><input id="workdays" type="number" name="workdays" min="1" max="120" value="{{ form.workdays }}"></div>
+        <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="saturday" value="1" {% if form.saturday %}checked{% endif %}> Cumartesi çalışılıyor</label></div>
+        <div><button class="btn btn-primary" type="submit">Hesapla</button></div>
+      </form>
+      {% if result %}
+        {% if result.error %}<div class="alert alert-error">{{ result.error }}</div>
+        {% else %}
+          <div class="alert alert-{{ 'warning' if result.problems else 'success' }}">
+            {% if result.shifted %}Seçtiğiniz gün iş günü olmadığı için başlangıç <strong>{{ result.start }}</strong> olarak alındı.<br>{% endif %}
+            <strong>{{ result.start }}</strong> tarihinde başlayan {{ result.n }} iş günlük staj{% if result.sat %} (cumartesi dahil){% endif %} <strong>{{ result.end }}</strong> tarihinde biter.
+            {% if result.holidays %}<br>Aradaki tatiller: {% for h in result.holidays %}{{ h.name }} ({{ h.day|trdate }}){% if not loop.last %}, {% endif %}{% endfor %}.{% endif %}
+            {% if result.problems %}<ul>{% for p in result.problems %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="card">
+      <h2>Akademik takvim</h2>
+      <table><thead><tr><th>Dönem</th><th>Başlangıç</th><th>Bitiş</th></tr></thead><tbody>
+        {% for p in cal.periods %}<tr><td>{{ p.name }}</td><td>{{ p.start|trdate }}</td><td>{{ p.end|trdate }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card highlight">
+      <h3>Staj dönemleri</h3>
+      <ul>{% for w in cal.windows %}<li><strong>{{ w.name }}</strong><br><small>{{ fmt(w.start) }} – {{ fmt(w.end) }}</small></li>{% endfor %}</ul>
+    </div>
+    <div class="card">
+      <h3>Resmî tatiller</h3>
+      <table><tbody>{% for d, h in cal.holidays|dictsort %}<tr><td><small>{{ d|trdate }}</small></td><td><small>{{ h.name }}</small></td></tr>{% endfor %}</tbody></table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status %}
+{% block title %}Komisyon paneli{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Staj komisyonu paneli</h1><p>Bugün yapılacak işler ve sürecin genel görünümü.</p></div>
+  <div class="row"><a class="btn" href="/komisyon/danisman-listesi.xlsx"><svg class="icon"><use href="#i-download"/></svg>Danışman listesi</a>
+    <a class="btn" href="/komisyon/denetim">Denetim kaydı</a></div>
+</div>
+
+<div class="grid grid-4">
+  <div class="card stat"><span class="num">{{ total }}</span><span class="lbl">Toplam başvuru</span></div>
+  <div class="card stat"><span class="num">{{ counts.get(AppStatus.INCELEMEDE, 0) }}</span><span class="lbl">İnceleme bekliyor</span></div>
+  <div class="card stat"><span class="num">{{ counts.get(AppStatus.YZ_DUZELTME, 0) + counts.get(AppStatus.DUZELTME_ISTENDI, 0) }}</span><span class="lbl">Öğrencide düzeltmede</span></div>
+  <div class="card stat"><span class="num">{{ counts.get(AppStatus.AKTARILDI, 0) }}</span><span class="lbl">Tamamlanan</span></div>
+</div>
+
+<div class="split stack">
+  <div class="card">
+    <h2>Yapılacaklar</h2>
+    {% for label, n, url in todo %}
+      <a class="todo" href="{{ url }}"><span>{{ label }}</span><span class="count {% if n %}hot{% endif %}">{{ n }}</span></a>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <h2>Durum dağılımı</h2>
+    {% for s in AppStatus %}{% if counts.get(s) %}
+      <div class="todo"><a href="/komisyon/basvurular?durum={{ s.value }}">{{ status(s) }}</a><strong>{{ counts.get(s) }}</strong></div>
+    {% endif %}{% endfor %}
+  </div>
+</div>
+
+<div class="card stack table-wrap">
+  <h2>Son hareketler</h2>
+  <table>
+    <thead><tr><th>Öğrenci</th><th>İşyeri</th><th>Durum</th><th>Güncelleme</th><th></th></tr></thead>
+    <tbody>{% for a in recent %}
+      <tr><td>{{ a.student.full_name }}<br><small class="muted">{{ a.student.student_no }}</small></td><td>{{ a.company_name }}</td>
+        <td>{{ status(a.status) }}</td><td><small>{{ a.updated_at|trdate }}</small></td><td><a class="btn btn-sm" href="/komisyon/basvurular/{{ a.id }}">İncele</a></td></tr>
+    {% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Yönerge ve SSS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Staj yönergesi ve sık sorulan sorular</h1><p>Asistanın yanıt verirken dayandığı kaynakların tamamı.</p></div></div>
+<div class="split">
+  <div class="card">
+    <h2>Sık sorulan sorular</h2>
+    {% for it in items %}
+      <details class="collapsible stack"><summary>{{ it.title }}</summary><p>{{ it.content.split('Cevap:', 1)[-1].strip() }}</p></details>
+    {% else %}<p class="muted">Henüz soru yok.</p>{% endfor %}
+  </div>
+  <div class="card">
+    <h2>Yönerge maddeleri</h2>
+    {% for a in articles %}
+      <details class="collapsible stack"><summary>{{ a.title }}</summary><p>{{ a.content }}</p></details>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

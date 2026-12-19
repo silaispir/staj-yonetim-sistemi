@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf_field %}
+{% block title %}Yeni başvuru{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Yeni staj başvurusu</h1><p>Bilgileri formdakiyle <strong>birebir aynı</strong> girin; sistem yüklediğiniz belgeyle karşılaştıracak.</p></div></div>
+{% if errors %}<div class="alert alert-error"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="split">
+  {{ csrf_field(csrf) }}
+  <div>
+    <fieldset>
+      <legend>Öğrenci</legend>
+      <div class="grid grid-2">
+        <div class="field"><label>Ad Soyad</label><input type="text" value="{{ user.full_name }}" disabled></div>
+        <div class="field"><label>Öğrenci no</label><input type="text" value="{{ user.student_no }}" disabled></div>
+        <div class="field"><label for="tc_no">T.C. kimlik no</label><input id="tc_no" type="text" name="tc_no" value="{{ form.tc_no or '' }}" required pattern="[1-9][0-9]{10}" inputmode="numeric" maxlength="11"></div>
+        <div class="field"><label for="phone">Cep telefonu</label><input id="phone" type="text" name="phone" value="{{ form.phone or '' }}" required placeholder="05XX XXX XX XX"></div>
+        <div class="field"><label for="internship_type">Staj türü</label>
+          <select id="internship_type" name="internship_type">{% for t in ['Staj I', 'Staj II'] %}<option {% if form.internship_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>İşyeri</legend>
+      <div class="grid grid-2">
+        <div class="field"><label for="company_name">Firma adı (formdaki gibi)</label><input id="company_name" type="text" name="company_name" value="{{ form.company_name or '' }}" required></div>
+        <div class="field"><label for="company_email">Firma e-posta</label><input id="company_email" type="email" name="company_email" value="{{ form.company_email or '' }}" required></div>
+        <div class="field"><label for="company_phone">Firma telefonu</label><input id="company_phone" type="text" name="company_phone" value="{{ form.company_phone or '' }}" required></div>
+        <div class="field"><label for="supervisor_name">Sorumlu mühendis / yetkili</label><input id="supervisor_name" type="text" name="supervisor_name" value="{{ form.supervisor_name or '' }}" required></div>
+        <div class="field"><label for="supervisor_title">Yetkili unvanı</label><input id="supervisor_title" type="text" name="supervisor_title" value="{{ form.supervisor_title or '' }}" required></div>
+      </div>
+      <div class="field"><label for="company_address">Firma adresi</label><textarea id="company_address" name="company_address" required>{{ form.company_address or '' }}</textarea></div>
+    </fieldset>
+    <fieldset>
+      <legend>Staj tarihleri</legend>
+      <div class="grid grid-2">
+        <div class="field"><label for="start_date">Başlangıç</label><input id="start_date" type="date" name="start_date" value="{{ form.start_date or '' }}" required></div>
+        <div class="field"><label for="end_date">Bitiş</label><input id="end_date" type="date" name="end_date" value="{{ form.end_date or '' }}" required></div>
+      </div>
+      <div class="field"><label class="check"><input type="checkbox" name="saturday_included" value="1" {% if form.saturday_included %}checked{% endif %}> İşyerinde cumartesi de çalışılıyor (iş gününe dahil)</label></div>
+      <div class="field"><label class="check"><input id="paid" type="checkbox" name="paid" value="1" {% if form.paid %}checked{% endif %}> Stajdan ücret alacağım (Ek-2 gerekir)</label></div>
+    </fieldset>
+    <fieldset>
+      <legend>Belgeler</legend>
+      <div class="field"><label for="basvuru_formu">Staj başvuru formu (PDF, imzalı ve kaşeli) *</label><input id="basvuru_formu" type="file" name="basvuru_formu" accept="application/pdf" required></div>
+      <div class="field" id="ek2-field"><label for="ek2">Ek-2 Ücret formu (PDF)</label><input id="ek2" type="file" name="ek2" accept="application/pdf"></div>
+      <div class="field"><label for="bilgi_excel">Öğrenci bilgi Excel dosyası (XLSX)</label><input id="bilgi_excel" type="file" name="bilgi_excel" accept=".xlsx"></div>
+    </fieldset>
+    <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-upload"/></svg>Gönder ve ön kontrolü başlat</button>
+  </div>
+  <aside class="stack">
+    <div class="card highlight">
+      <h3><svg class="icon"><use href="#i-cpu"/></svg> Gönderince ne olacak?</h3>
+      <p>Belgeniz 28 maddeye göre otomatik kontrol edilir (yaklaşık birkaç saniye). Kritik eksik yoksa başvurunuz doğrudan komisyona gider; eksik varsa hangi maddenin neden kaldığını görürsünüz.</p>
+    </div>
+    <div class="card">
+      <h3>Staj dönemleri</h3>
+      <ul>{% for w in windows %}<li>{{ w.name }}: {{ w.start|trdate }} – {{ w.end|trdate }}</li>{% endfor %}</ul>
+      <a href="/takvim" target="_blank">İş günü hesaplayıcı ↗</a>
+    </div>
+  </aside>
+</form>
+{% endblock %}

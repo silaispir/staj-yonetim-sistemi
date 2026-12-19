@@ -1,0 +1,178 @@
+{
+  "_aciklama": "Örnek akademik takvim. Her akademik yıl başında Senato kararıyla güncellenmelidir. Dini bayram tarihleri Diyanet takvimine göre kontrol edilmelidir.",
+  "akademik_yil": "2026-2027",
+  "donemler": [
+    {
+      "ad": "Güz yarıyılı derslerin başlaması",
+      "baslangic": "2026-09-21",
+      "bitis": "2027-01-01",
+      "tur": "ders"
+    },
+    {
+      "ad": "Güz yarıyılı final sınavları",
+      "baslangic": "2027-01-04",
+      "bitis": "2027-01-15",
+      "tur": "sinav"
+    },
+    {
+      "ad": "Güz yarıyılı bütünleme sınavları",
+      "baslangic": "2027-01-25",
+      "bitis": "2027-01-29",
+      "tur": "sinav"
+    },
+    {
+      "ad": "Bahar yarıyılı derslerin başlaması",
+      "baslangic": "2027-02-15",
+      "bitis": "2027-05-28",
+      "tur": "ders"
+    },
+    {
+      "ad": "Bahar yarıyılı final sınavları",
+      "baslangic": "2027-06-07",
+      "bitis": "2027-06-18",
+      "tur": "sinav"
+    },
+    {
+      "ad": "Bahar yarıyılı bütünleme sınavları",
+      "baslangic": "2027-06-28",
+      "bitis": "2027-07-02",
+      "tur": "sinav"
+    },
+    {
+      "ad": "Yaz okulu",
+      "baslangic": "2027-07-12",
+      "bitis": "2027-08-27",
+      "tur": "yaz_okulu"
+    },
+    {
+      "ad": "2027-2028 Güz yarıyılı derslerin başlaması",
+      "baslangic": "2027-09-20",
+      "bitis": "2028-01-07",
+      "tur": "ders"
+    }
+  ],
+  "staj_donemleri": [
+    {
+      "ad": "2026 yaz stajı (önceki akademik yıl)",
+      "baslangic": "2026-06-22",
+      "bitis": "2026-09-18"
+    },
+    {
+      "ad": "Yarıyıl tatili stajı",
+      "baslangic": "2027-02-01",
+      "bitis": "2027-02-12"
+    },
+    {
+      "ad": "Yaz stajı",
+      "baslangic": "2027-06-21",
+      "bitis": "2027-09-17"
+    }
+  ],
+  "resmi_tatiller": [
+    {
+      "tarih": "2026-05-26",
+      "ad": "Kurban Bayramı arifesi (yarım gün)",
+      "yarim_gun": true
+    },
+    {
+      "tarih": "2026-05-27",
+      "ad": "Kurban Bayramı 1. gün"
+    },
+    {
+      "tarih": "2026-05-28",
+      "ad": "Kurban Bayramı 2. gün"
+    },
+    {
+      "tarih": "2026-05-29",
+      "ad": "Kurban Bayramı 3. gün"
+    },
+    {
+      "tarih": "2026-05-30",
+      "ad": "Kurban Bayramı 4. gün"
+    },
+    {
+      "tarih": "2026-07-15",
+      "ad": "Demokrasi ve Millî Birlik Günü"
+    },
+    {
+      "tarih": "2026-08-30",
+      "ad": "Zafer Bayramı"
+    },
+    {
+      "tarih": "2026-10-28",
+      "ad": "Cumhuriyet Bayramı arifesi (yarım gün)",
+      "yarim_gun": true
+    },
+    {
+      "tarih": "2026-10-29",
+      "ad": "Cumhuriyet Bayramı"
+    },
+    {
+      "tarih": "2027-01-01",
+      "ad": "Yılbaşı"
+    },
+    {
+      "tarih": "2027-03-08",
+      "ad": "Ramazan Bayramı arifesi (yarım gün)",
+      "yarim_gun": true
+    },
+    {
+      "tarih": "2027-03-09",
+      "ad": "Ramazan Bayramı 1. gün"
+    },
+    {
+      "tarih": "2027-03-10",
+      "ad": "Ramazan Bayramı 2. gün"
+    },
+    {
+      "tarih": "2027-03-11",
+      "ad": "Ramazan Bayramı 3. gün"
+    },
+    {
+      "tarih": "2027-04-23",
+      "ad": "Ulusal Egemenlik ve Çocuk Bayramı"
+    },
+    {
+      "tarih": "2027-05-01",
+      "ad": "Emek ve Dayanışma Günü"
+    },
+    {
+      "tarih": "2027-05-15",
+      "ad": "Kurban Bayramı arifesi (yarım gün)",
+      "yarim_gun": true
+    },
+    {
+      "tarih": "2027-05-16",
+      "ad": "Kurban Bayramı 1. gün"
+    },
+    {
+      "tarih": "2027-05-17",
+      "ad": "Kurban Bayramı 2. gün"
+    },
+    {
+      "tarih": "2027-05-18",
+      "ad": "Kurban Bayramı 3. gün"
+    },
+    {
+      "tarih": "2027-05-19",
+      "ad": "Kurban Bayramı 4. gün / Atatürk'ü Anma, Gençlik ve Spor Bayramı"
+    },
+    {
+      "tarih": "2027-07-15",
+      "ad": "Demokrasi ve Millî Birlik Günü"
+    },
+    {
+      "tarih": "2027-08-30",
+      "ad": "Zafer Bayramı"
+    },
+    {
+      "tarih": "2027-10-28",
+      "ad": "Cumhuriyet Bayramı arifesi (yarım gün)",
+      "yarim_gun": true
+    },
+    {
+      "tarih": "2027-10-29",
+      "ad": "Cumhuriyet Bayramı"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf_field %}
+{% block title %}Soru-cevap{% endblock %}
+{% block content %}
+{% set Q = QuestionStatus %}
+{% set labels = {Q.YANIT_BEKLIYOR: 'Yanıt bekleyen', Q.YZ_YANITLADI: 'Otomatik yanıtlanan', Q.YANITLANDI: 'Komisyon yanıtladı', Q.DOGRULANDI: 'Doğrulanan', Q.KONU_DISI: 'Konu dışı'} %}
+<div class="page-head">
+  <div><h1>Soru-cevap yönetimi</h1><p>Yanıtladığınız her soru bilgi tabanına eklenir; aynı soru tekrar sorulduğunda asistan sizin cevabınızı kullanır.</p></div>
+</div>
+<div class="row stack">
+  {% for s, lbl in labels.items() %}
+    <a class="btn btn-sm {% if s == status %}btn-primary{% endif %}" href="?durum={{ s.value }}">{{ lbl }} ({{ counts.get(s, 0) }})</a>
+  {% endfor %}
+</div>
+<div class="stack">
+{% for q in items %}
+  <div class="card">
+    <div class="card-head"><h3>“{{ q.text }}”</h3><small class="muted">{{ q.student.full_name if q.student else 'Misafir' }} · {{ q.created_at|trdate }}</small></div>
+    {% if status == Q.YANIT_BEKLIYOR and similar.get(q.id) %}<div class="alert alert-info">Bu soruya benzeyen <strong>{{ similar[q.id] }}</strong> bekleyen soru daha var — tek yanıtla hepsini kapatabilirsiniz.</div>{% endif %}
+    {% if q.answer and status != Q.YANIT_BEKLIYOR %}<p class="muted">{{ q.answer }}</p>{% endif %}
+    {% if status in (Q.YANIT_BEKLIYOR, Q.YZ_YANITLADI) %}
+      <div class="row">
+        {% if status == Q.YZ_YANITLADI %}
+        <form method="post" action="/komisyon/sorular/{{ q.id }}/dogrula">{{ csrf_field(csrf) }}<button class="btn btn-success btn-sm" type="submit">✓ Yanıt doğru — öğrenciye bildir</button></form>
+        {% endif %}
+      </div>
+      <details class="collapsible stack" {% if status == Q.YANIT_BEKLIYOR %}open{% endif %}>
+        <summary>{{ 'Yanıtla' if status == Q.YANIT_BEKLIYOR else 'Yanıtı düzelt' }}</summary>
+        <form method="post" action="/komisyon/sorular/{{ q.id }}/yanitla" class="stack">
+          {{ csrf_field(csrf) }}
+          <input type="hidden" name="back" value="{{ status.value }}">
+          <div class="field"><textarea name="answer" required aria-label="Yanıt">{{ q.answer if status == Q.YZ_YANITLADI else '' }}</textarea></div>
+          <div class="row">
+            <label class="check"><input type="checkbox" name="add_to_kb" value="1" checked> Bilgi tabanına ekle</label>
+            {% if status == Q.YANIT_BEKLIYOR %}<label class="check"><input type="checkbox" name="apply_similar" value="1" {% if similar.get(q.id) %}checked{% endif %}> Benzer bekleyen sorulara da uygula</label>{% endif %}
+            <span class="spacer"></span>
+            <button class="btn btn-primary" type="submit">Gönder</button>
+          </div>
+        </form>
+      </details>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="card"><p class="muted">Bu kategoride soru yok.</p></div>
+{% endfor %}
+</div>
+{% endblock %}

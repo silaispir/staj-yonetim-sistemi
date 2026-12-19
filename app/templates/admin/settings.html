@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf_field %}
+{% block title %}Ayarlar{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Ayarlar</h1><p>Kod değişikliği gerektirmeyen çalışma zamanı ayarları.</p></div></div>
+<form method="post" class="grid grid-2">
+  {{ csrf_field(csrf) }}
+  <div class="card">
+    <h2>Gönderim</h2>
+    <div class="field"><label for="ka">Komisyon adı (e-posta imzası)</label><input id="ka" type="text" name="komisyon_adi" value="{{ values.komisyon_adi }}" required></div>
+    <div class="field"><label for="sb">Staj bürosu e-posta adresi</label><input id="sb" type="email" name="staj_burosu_email" value="{{ values.staj_burosu_email }}" required>
+      <div class="hint">Toplu sigorta listesi bu adrese tek e-posta ve tek Excel olarak gider.</div></div>
+    <div class="field"><label for="wh">Danışman listesi web kancası (isteğe bağlı)</label><input id="wh" type="url" name="danisman_webhook_url" value="{{ values.danisman_webhook_url }}" placeholder="https://…">
+      <div class="hint">"Aktar" dendiğinde satırlar JSON olarak bu adrese POST edilir (ör. Google Apps Script / Power Automate ile çevrim içi Excel'e yazma). Boşsa yalnızca sistemdeki Excel güncellenir.</div></div>
+  </div>
+  <div class="card">
+    <h2>Yapay zekâ sağlayıcısı</h2>
+    {% for key, label in providers.items() %}
+      <label class="check field"><input type="radio" name="ai_provider" value="{{ key }}" {% if values.ai_provider == key %}checked{% endif %}> <span><strong>{{ label }}</strong><br>
+        <small class="muted">{% if key == 'rule' %}İnternet ve GPU gerektirmez. Dijital formlarda tam, taranmış belgelerde sınırlı başarım.{% elif key == 'ollama' %}Kurum sunucusunda çalışır, veri dışarı çıkmaz (KVKK uyumlu). GPU/sunucu maliyeti vardır.{% else %}En yüksek başarım; ancak veri yurt dışına aktarılır. Yalnızca sahte verilerle geliştirme ve kıyaslama için.{% endif %}</small></span></label>
+    {% endfor %}
+    <div class="alert alert-warning">Claude seçildiğinde tüm komisyon ekranlarında KVKK uyarısı gösterilir ve sohbet metinlerindeki T.C. no/telefon/e-posta otomatik maskelenir.</div>
+  </div>
+  <div><button class="btn btn-primary" type="submit">Kaydet</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+[
+  {"soru": "Staj defterini elle mi yazmalıyım, bilgisayarda mı?",
+   "cevap": "Staj defteri bilgisayarda veya elle doldurulabilir. Her sayfanın kontrol eden mühendis tarafından imzalanmış olması yeterlidir. Staj bitiminden sonra defteri taratıp PDF olarak sisteme yüklemelisiniz."},
+  {"soru": "Sigortam yapıldı mı nasıl öğrenirim?",
+   "cevap": "Başvurunuz staj bürosuna gönderildiğinde sistemden bildirim alırsınız. Staja başlamadan önce e-Devlet'te 'SGK Tescil ve Hizmet Dökümü' veya 'İşe Giriş Bildirgesi' ekranından sigorta girişinizi kontrol ediniz."},
+  {"soru": "Ücret almıyorsam Ek-2 formunu yüklemem gerekir mi?",
+   "cevap": "Hayır. Ek-2 ücret bildirim formu yalnızca işyerinden ücret alacak öğrenciler için zorunludur."},
+  {"soru": "Sicil fişini ben mi getireceğim?",
+   "cevap": "Staj sicil fişi işyeri yetkilisi tarafından doldurulup kapalı/mühürlü zarf içinde komisyona elden veya posta ile teslim edilir. Zarfı açmayınız."},
+  {"soru": "Staj I ve Staj II'yi aynı yaz arka arkaya yapabilir miyim?",
+   "cevap": "Evet, aynı yaz döneminde iki stajı arka arkaya yapabilirsiniz; ancak her biri için ayrı başvuru yapmanız ve her stajın en az 20 iş günü olması gerekir."},
+  {"soru": "Ön kontrol imzamı görmüyor ama formda imzam var, ne yapmalıyım?",
+   "cevap": "Başvuru sayfanızdaki 'Komisyona ilet' bölümünden gerekçenizi yazarak başvurunuzu komisyona iletebilirsiniz. Komisyon belgenizi elle kontrol edecektir."},
+  {"soru": "Yarım günlük arife günleri iş gününden sayılır mı?",
+   "cevap": "Evet. Yarım gün tatil olan arife günleri iş günü olarak sayılır; tam gün resmî tatiller iş gününden düşülür."},
+  {"soru": "Staj yerimin mühendisi bilgisayar mühendisi değil, sorun olur mu?",
+   "cevap": "Yönergeye göre işyerinde en az bir bilgisayar mühendisi veya ilgili alanda lisans mezunu bir mühendis bulunmalıdır. Yazılım, elektrik-elektronik veya benzeri mühendislik alanları komisyonca kabul edilebilir; emin değilseniz başvurudan önce komisyona danışın."}
+]

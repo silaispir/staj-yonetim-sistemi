@@ -1,0 +1,16 @@
+[project]
+name = "staj-yonetim-sistemi"
+version = "1.0.0"
+description = "Yapay zekâ destekli, KVKK uyumlu staj başvuru ve takip sistemi"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf_field %}
+{% block title %}Bilgi tabanı{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Chatbot bilgi tabanı</h1><p>Asistan yalnızca buradaki etkin kayıtlara dayanarak yanıt verir. Hatalı kayıtları pasifleştirebilirsiniz.</p></div></div>
+<div class="split">
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Tür</th><th>Başlık / soru</th><th>Kaynak</th><th></th></tr></thead>
+      <tbody>{% for it in items %}
+        <tr><td><span class="tag">{{ 'Yönerge' if it.kind == 'yonerge' else 'SSS' }}</span></td>
+          <td><details class="collapsible"><summary>{{ it.title }}</summary><p class="muted">{{ it.content }}</p></details></td>
+          <td><small>{{ it.source }}</small></td>
+          <td><form method="post" action="/komisyon/bilgi-tabani/{{ it.id }}/durum">{{ csrf_field(csrf) }}
+            <button class="btn btn-sm {% if not it.is_active %}btn-primary{% endif %}" type="submit">{{ 'Pasifleştir' if it.is_active else 'Etkinleştir' }}</button></form></td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Yeni kayıt</h3>
+    <form method="post">
+      {{ csrf_field(csrf) }}
+      <div class="field"><label for="kind">Tür</label><select id="kind" name="kind"><option value="sss">Soru-cevap</option><option value="yonerge">Yönerge maddesi / duyuru</option></select></div>
+      <div class="field"><label for="title">Soru / başlık</label><input id="title" type="text" name="title" required></div>
+      <div class="field"><label for="content">Cevap / içerik</label><textarea id="content" name="content" required></textarea></div>
+      <button class="btn btn-primary" type="submit">Ekle</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

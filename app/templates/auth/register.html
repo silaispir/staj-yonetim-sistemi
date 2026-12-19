@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf_field %}
+{% block title %}Öğrenci kaydı{% endblock %}
+{% block content %}
+<div class="split">
+  <div class="card">
+    <h1>Öğrenci kaydı</h1>
+    {% if errors %}<div class="alert alert-error"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+    <form method="post">
+      {{ csrf_field(csrf) }}
+      <div class="grid grid-2">
+        <div class="field"><label for="full_name">Ad Soyad</label><input id="full_name" type="text" name="full_name" value="{{ form.full_name or '' }}" required></div>
+        <div class="field"><label for="student_no">Öğrenci numarası</label><input id="student_no" type="text" name="student_no" value="{{ form.student_no or '' }}" required inputmode="numeric"></div>
+        <div class="field"><label for="email">Üniversite e-postası</label><input id="email" type="email" name="email" value="{{ form.email or '' }}" required></div>
+        <div class="field"><label for="program">Bölüm / Program</label><input id="program" type="text" name="program" value="{{ form.program or 'Bilgisayar Mühendisliği' }}" required></div>
+        <div class="field"><label for="advisor_name">Danışman</label><input id="advisor_name" type="text" name="advisor_name" value="{{ form.advisor_name or '' }}"></div>
+        <div></div>
+        <div class="field"><label for="password">Şifre</label><input id="password" type="password" name="password" minlength="8" required autocomplete="new-password"></div>
+        <div class="field"><label for="password2">Şifre (tekrar)</label><input id="password2" type="password" name="password2" minlength="8" required autocomplete="new-password"></div>
+      </div>
+      <div class="field"><label class="check"><input type="checkbox" name="kvkk" value="1" required> <span><a href="/kvkk" target="_blank">KVKK Aydınlatma Metni</a>'ni okudum; staj işlemlerinin yürütülmesi amacıyla kişisel verilerimin işlenmesini kabul ediyorum.</span></label></div>
+      <button class="btn btn-primary" type="submit">Kayıt ol</button>
+    </form>
+  </div>
+  <div class="card flat">
+    <h3>Neden kayıt?</h3>
+    <p>Başvurunuzun her adımını buradan takip eder, eksik evrak, onay ve sigorta bilgilerini anında e-posta veya Telegram ile alırsınız. "Hocam stajım ne oldu?" diye sormanıza gerek kalmaz.</p>
+  </div>
+</div>
+{% endblock %}

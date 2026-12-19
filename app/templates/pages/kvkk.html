@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}KVKK Aydınlatma Metni{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Kişisel Verilerin Korunması — Aydınlatma Metni (örnek)</h1>
+  <p class="muted">6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 10. maddesi uyarınca hazırlanmış örnek metindir; kurumun hukuk birimince onaylanmalıdır.</p>
+  <h3>Veri sorumlusu</h3>
+  <p>Örnek Üniversitesi Rektörlüğü (Mühendislik Fakültesi Staj Komisyonu aracılığıyla).</p>
+  <h3>İşlenen veriler</h3>
+  <p>Kimlik (ad soyad, T.C. kimlik no), iletişim (e-posta, telefon), öğrenim (öğrenci no, program, danışman), staj (işyeri, tarihler, ücret bilgisi, staj defteri, sicil fişi) ve işlem güvenliği (giriş kayıtları, IP adresi) verileri.</p>
+  <h3>İşleme amaçları ve hukuki sebep</h3>
+  <p>Zorunlu stajın yürütülmesi, 5510 sayılı Kanun kapsamında sigorta girişinin yapılması ve stajın değerlendirilmesi (KVKK m.5/2-ç: hukuki yükümlülük; m.5/2-c: sözleşmenin ifası).</p>
+  <h3>Yapay zekâ ile işleme</h3>
+  <p>Belgeleriniz, eksiklerin hızlı tespiti için <strong>kurum sunucularında çalışan</strong> otomatik kontrol ve yapay zekâ modelleriyle incelenir. Otomatik kontrol sonucu nihai karar değildir; tüm kararlar staj komisyonu tarafından verilir ve otomatik tespite itiraz edebilirsiniz (KVKK m.11/1-g).</p>
+  <h3>Aktarım</h3>
+  <p>Verileriniz yalnızca sigorta girişi için fakülte staj bürosuyla ve not girişi için danışmanınızla paylaşılır. Yurt dışına aktarım yapılmaz.</p>
+  <h3>Saklama süresi</h3>
+  <p>Staj belgeleri mezuniyetten itibaren {{ retention }} yıl saklanır, süre sonunda imha edilir. Belgelere her erişim denetim kaydına yazılır.</p>
+  <h3>Haklarınız</h3>
+  <p>KVKK m.11 kapsamındaki başvurularınızı kurumun KVKK başvuru kanalı üzerinden iletebilirsiniz.</p>
+</div>
+{% endblock %}

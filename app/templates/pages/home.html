@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Ana sayfa{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Staj sürecinin tamamı tek bir yerde</h1>
+    <p>Başvurunuzu yükleyin; sistem evrakınızı saniyeler içinde 28 maddeye göre kontrol etsin. Eksik varsa firmaya gidip gelmeden önce öğrenin. Onay, sigorta, staj defteri ve değerlendirme adımlarını buradan takip edin.</p>
+    <div class="row">
+      {% if user and user.is_staff %}
+        <a class="btn btn-primary" href="/komisyon">Komisyon paneli</a>
+      {% elif user %}
+        <a class="btn btn-primary" href="/basvurularim">Başvurularım</a>
+        <a class="btn" href="/basvuru/yeni">Yeni başvuru</a>
+      {% else %}
+        <a class="btn btn-primary" href="/kayit">Kayıt ol ve başvur</a>
+        <a class="btn" href="/giris">Giriş yap</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <h3><svg class="icon"><use href="#i-calendar"/></svg> Staj dönemleri</h3>
+    <ul class="checks">
+      {% for w in windows %}<li><span class="mark mark-gecti">✓</span><div><div class="t">{{ w.name }}</div><div class="m">{{ fmt(w.start) }} – {{ fmt(w.end) }}</div></div></li>{% endfor %}
+    </ul>
+    <a href="/takvim">İş günü hesaplayıcı →</a>
+  </div>
+</section>
+
+<div class="page-head"><div><h2>Nasıl işler?</h2><p>Sürecin ilk adımları — tamamı için <a href="/surec">Staj Süreci</a> sayfasına bakın.</p></div></div>
+<div class="steps">
+  {% for icon, title, text in steps %}
+  <div class="step"><div class="ic"><svg class="icon icon-lg"><use href="#i-{{ icon }}"/></svg></div><h3>{{ title }}</h3><p>{{ text }}</p></div>
+  {% endfor %}
+</div>
+
+<div class="grid grid-3 stack">
+  <div class="card"><h3><svg class="icon"><use href="#i-cpu"/></svg> Otomatik ön kontrol</h3><p class="muted">Tarih, iş günü, T.C. kimlik no, form sürümü, imza ve kaşe kontrolü. Hatalı tespit olursa gerekçenizle komisyona iletebilirsiniz.</p></div>
+  <div class="card"><h3><svg class="icon"><use href="#i-bell"/></svg> Anlık bildirim</h3><p class="muted">Her durum değişikliğinde uygulama içi, e-posta veya Telegram bildirimi. Kanalı siz seçersiniz.</p></div>
+  <div class="card"><h3><svg class="icon"><use href="#i-chat"/></svg> Staj asistanı</h3><p class="muted">Sağ alttaki asistan yönergeye ve komisyonun önceki cevaplarına göre yanıt verir; tarihleri akademik takvimden hesaplar.</p></div>
+</div>
+{% endblock %}
