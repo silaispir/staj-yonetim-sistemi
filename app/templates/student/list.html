@@ -8,13 +8,13 @@
 </div>
 {% if apps %}
 <div class="card table-wrap">
-  <table>
+  <table class="rtable">
     <thead><tr><th>#</th><th>Staj</th><th>İşyeri</th><th>Tarihler</th><th>Durum</th><th>Ön kontrol</th><th></th></tr></thead>
     <tbody>
     {% for a in apps %}
-      <tr><td>{{ a.id }}</td><td>{{ a.internship_type }}</td><td>{{ a.company_name }}</td>
-        <td>{{ a.start_date|trdate }} – {{ a.end_date|trdate }}<br><small class="muted">{{ a.workdays }} iş günü</small></td>
-        <td>{{ status(a.status) }}</td><td>{% if a.ai_report %}{{ ticks(a.ai_report, "sm") }}{% endif %}</td><td><a class="btn btn-sm" href="/basvurularim/{{ a.id }}">Ayrıntı</a></td></tr>
+      <tr><td class="r-id">{{ a.id }}</td><td class="r-sub">{{ a.internship_type }}</td><td class="r-title">{{ a.company_name }}</td>
+        <td data-label="Tarihler"><div>{{ a.start_date|trdate }} – {{ a.end_date|trdate }}<br><small class="muted">{{ a.workdays }} iş günü</small></div></td>
+        <td data-label="Durum">{{ status(a.status) }}</td><td data-label="Ön kontrol">{% if a.ai_report %}{{ ticks(a.ai_report, "sm") }}{% else %}<span class="muted">—</span>{% endif %}</td><td class="r-act"><a class="btn btn-sm" href="/basvurularim/{{ a.id }}">Ayrıntı</a></td></tr>
     {% endfor %}
     </tbody>
   </table>

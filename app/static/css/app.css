@@ -247,6 +247,25 @@ td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle
 tbody tr { transition: background .15s; }
 tbody tr:hover td { background: var(--surface-2); }
 tbody tr:last-child td { border-bottom: 0; }
+
+/* Dar ekranda tablo satırı karta dönüşür */
+@media (max-width: 720px) {
+  .table-wrap:has(.rtable) { overflow: visible; }
+  .rtable thead { display: none; }
+  .rtable, .rtable tbody { display: block; }
+  .rtable tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .rtable tr:first-child { padding-top: 0; }
+  .rtable tr:last-child { border-bottom: 0; padding-bottom: 0; }
+  .rtable tbody tr:hover td { background: none; }
+  .rtable td { display: block; padding: 0; border: 0; grid-column: 1 / -1; }
+  .rtable .r-id { display: none; }
+  .rtable .r-title { grid-column: 1; grid-row: 1; font-weight: 600; font-size: 1rem; }
+  .rtable .r-sub { grid-column: 1; grid-row: 2; color: var(--muted); font-size: .82rem; }
+  .rtable .r-act { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .rtable td[data-label] { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; }
+  .rtable td[data-label] > * { justify-self: start; }
+  .rtable td[data-label]::before { content: attr(data-label); font-size: .76rem; color: var(--muted); }
+}
 .kv { display: grid; grid-template-columns: 140px 1fr; gap: 8px 14px; font-size: .9rem; margin: 0; }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
