@@ -12,31 +12,11 @@ from app.database import get_db
 from app.models import KnowledgeItem, Notification, Question, User, utcnow
 from app.security import current_user, require_user
 from app.services.calendar import fmt, get_calendar
+from app.services.content import COMMON_MISTAKES, DOCUMENTS, PROCESS_STEPS, RESPONSIBILITIES, SICIL_NOTE
 from app.services.document_checks import CHECKS
 from app.web import render
 
 router = APIRouter()
-
-PROCESS_STEPS = [
-    ("search", "Staj yeri bulun", "Bölümün staj yönergesine uygun bir işyeri bulun. İşyerinde mühendis gözetiminde çalışacağınızdan emin olun."),
-    ("file", "Güncel formu indirin", "Belgeler sayfasından güncel Staj Başvuru Formu'nu (STJ-F01 Rev.4) indirin; eski formlar otomatik reddedilir."),
-    ("pen", "Formu doldurup imzalatın", "Formu bilgisayarda doldurun; kendi imzanızı atın, işyeri yetkilisine imzalatıp kaşeletin."),
-    ("upload", "Sisteme yükleyin", "Formu tarayıp PDF olarak yükleyin. Ücretli stajda Ek-2, ayrıca öğrenci bilgi Excel dosyası gerekir."),
-    ("cpu", "Otomatik ön kontrol", "Sistem 28 maddelik kontrolü saniyeler içinde yapar: tarih, iş günü, T.C. no, imza, kaşe, form sürümü…"),
-    ("check", "Komisyon onayı", "Komisyon başvurunuzu inceler. Onay/düzeltme bilgisi size e-posta ve/veya Telegram ile anında iletilir."),
-    ("shield", "Sigorta girişi", "Onaylanan başvurular toplu olarak staj bürosuna iletilir. Staja başlamadan e-Devlet'ten işe giriş bildirgenizi kontrol edin."),
-    ("briefcase", "Stajınızı yapın", "Onaylı kabul belgenizi sistemden indirip işyerine gösterebilirsiniz. Staj defterinizi her gün düzenli doldurun."),
-    ("book", "Defteri yükleyin", "Staj bitince defterinizi tarayıp yükleyin. Sicil fişi işyerince mühürlü zarfta komisyona teslim edilir."),
-    ("award", "Değerlendirme", "Komisyon stajınızı onaylayıp danışman listesine aktarır; danışmanınız OBS'ye notunuzu girer."),
-]
-
-DOCUMENTS = [
-    ("Staj Başvuru Formu (STJ-F01 Rev.4)", "Tüm öğrenciler — zorunlu", "/static/forms/staj_basvuru_formu_bos.pdf"),
-    ("Ek-2 Ücret Bildirim Formu", "Yalnızca ücretli stajlarda", "/static/forms/ek2_ucret_formu_bos.pdf"),
-    ("Öğrenci Bilgi Excel Şablonu", "Tüm öğrenciler — zorunlu", "/static/forms/ogrenci_bilgi_sablonu.xlsx"),
-    ("Staj Defteri Şablonu", "Staj süresince doldurulur", "/static/forms/staj_defteri_sablonu.pdf"),
-]
-
 
 @router.get("/")
 def home(request: Request, user: User | None = Depends(current_user)):
@@ -48,12 +28,13 @@ def home(request: Request, user: User | None = Depends(current_user)):
 
 @router.get("/surec")
 def process(request: Request, user: User | None = Depends(current_user)):
-    return render(request, "pages/process.html", user=user, steps=PROCESS_STEPS)
+    return render(request, "pages/process.html", user=user, steps=PROCESS_STEPS,
+                  mistakes=COMMON_MISTAKES, roles=RESPONSIBILITIES)
 
 
 @router.get("/belgeler")
 def documents(request: Request, user: User | None = Depends(current_user)):
-    return render(request, "pages/documents.html", user=user, documents=DOCUMENTS)
+    return render(request, "pages/documents.html", user=user, documents=DOCUMENTS, sicil_note=SICIL_NOTE)
 
 
 @router.get("/sss")

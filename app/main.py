@@ -34,6 +34,9 @@ async def lifespan(_: FastAPI):
             seed_demo(db)
         else:
             seed_minimal(db)
+        # Yönerge/SSS dosyaları ve site içeriği değiştiyse bilgi tabanı açılışta güncellenir
+        from app.services import knowledge
+        knowledge.seed_knowledge(db)
     yield
 
 

@@ -12,11 +12,7 @@
   <div class="card">
     <h2>Sık yapılan hatalar</h2>
     <ul>
-      <li>Bölüm sayfasındaki <strong>güncel</strong> form yerine eski yıllardan kalma formu kullanmak.</li>
-      <li>Formu LibreOffice/Word'de açıp sayfa düzenini bozmak (form tek sayfa olmalı).</li>
-      <li>İş gününü hesaplarken resmî tatilleri (ör. 15 Temmuz) düşmemek — <a href="/takvim">hesaplayıcıyı</a> kullanın.</li>
-      <li>İşyeri kaşesini veya yetkili imzasını unutmak.</li>
-      <li>Ücretli stajda Ek-2 formunu eklememek.</li>
+      {% for m in mistakes %}<li>{{ m }}</li>{% endfor %}
     </ul>
   </div>
   <div class="card">
@@ -24,14 +20,7 @@
     <table>
       <thead><tr><th>Aşama</th><th>Sorumlu</th></tr></thead>
       <tbody>
-        <tr><td>Başvuru ve belge yükleme</td><td>Öğrenci</td></tr>
-        <tr><td>Ön kontrol</td><td>Sistem (otomatik)</td></tr>
-        <tr><td>Evrak onayı</td><td>Staj komisyonu</td></tr>
-        <tr><td>Sigorta girişi</td><td>Fakülte staj bürosu</td></tr>
-        <tr><td>Defter yükleme</td><td>Öğrenci</td></tr>
-        <tr><td>Sicil fişi teslimi</td><td>İşyeri (mühürlü zarf)</td></tr>
-        <tr><td>Staj onayı ve aktarım</td><td>Staj komisyonu</td></tr>
-        <tr><td>Not girişi (OBS)</td><td>Danışman</td></tr>
+      {% for stage, who in roles %}<tr><td>{{ stage }}</td><td>{{ who }}</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>

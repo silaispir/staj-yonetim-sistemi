@@ -8,7 +8,7 @@
     <table>
       <thead><tr><th>Tür</th><th>Başlık / soru</th><th>Kaynak</th><th></th></tr></thead>
       <tbody>{% for it in items %}
-        <tr><td><span class="tag">{{ 'Yönerge' if it.kind == 'yonerge' else 'SSS' }}</span></td>
+        <tr><td><span class="tag">{{ {'yonerge': 'Yönerge', 'sistem': 'Site içeriği'}.get(it.kind, 'SSS') }}</span></td>
           <td><details class="collapsible"><summary>{{ it.title }}</summary><p class="muted">{{ it.content }}</p></details></td>
           <td><small>{{ it.source }}</small></td>
           <td><form method="post" action="/komisyon/bilgi-tabani/{{ it.id }}/durum">{{ csrf_field(csrf) }}

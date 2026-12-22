@@ -66,7 +66,7 @@ docker compose --profile ollama up --build         # + kurum içi LLM sunucusu
 ## Testler
 
 ```powershell
-python -m pytest                         # 45 test: takvim, 28 kontrol, chatbot, uçtan uca süreç, güvenlik, YZ sağlayıcıları
+python -m pytest                         # 86 test: takvim, 28 kontrol, chatbot ve asistan değerlendirme seti, uçtan uca süreç, güvenlik, YZ sağlayıcıları
 python scripts/poc_degerlendirme.py      # örnek belgelerle başarım tablosu (PoC)
 ```
 

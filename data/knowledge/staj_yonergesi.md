@@ -14,7 +14,7 @@ Bu yönerge, Bilgisayar Mühendisliği Bölümü lisans öğrencilerinin yapmakl
 Stajlar akademik takvimde belirtilen yaz stajı döneminde ve yarıyıl tatilinde yapılır. Derslerin ve sınavların devam ettiği dönemlerde staj yapılamaz. Bütünleme sınavına girecek öğrenciler staj tarihlerini bütünleme sınavlarıyla çakışmayacak şekilde planlamalıdır. Resmî tatil günleri iş gününden sayılmaz.
 
 ## Madde 4 – Cumartesi çalışma
-İşyerinde cumartesi günleri de çalışılıyorsa cumartesi günleri iş gününe dahil edilebilir. Bu durum staj başvuru formunda "Cumartesi çalışılıyor mu: Evet" olarak belirtilmeli ve işyeri yetkilisince onaylanmalıdır.
+İşyerinde cumartesi günleri de çalışılıyorsa cumartesi günleri iş gününe dahil edilebilir. Bu durum staj başvuru formunda "Cumartesi çalışılıyor mu: Evet" olarak belirtilmeli ve işyeri yetkilisince onaylanmalıdır. Pazar günleri ve resmî tatiller hiçbir durumda iş gününden sayılmaz.
 
 ## Madde 5 – Staj yeri koşulları
 Staj, bünyesinde en az bir bilgisayar mühendisi veya ilgili alanda lisans mezunu mühendis çalışan kamu kurum ve kuruluşlarında ya da özel işletmelerde yapılır. Öğrenci stajı boyunca bu mühendisin gözetiminde çalışır. Birinci derece yakınlara ait işyerlerinde staj yapılması komisyon onayına tabidir.

@@ -14,7 +14,34 @@ oldu olduğu olsa olur ona ondan onlar onu onun öyle sadece siz şey şu şunu 
 var yok mı mi musun misin miyim hocam merhaba lütfen acaba sayın teşekkürler teşekkür ederim selam
 kaç içinde içerisinde mıyım muyum müyüm miyiz mıyız etmeliyim etmem yapmalıyım yapabilir yapabilirim
 olabilir olabilir mi lazım gerekiyor gerekir mı mıdır midir mudur müdür hangi
+yapar yapılır yapılıyor yapıyor gerekli gerek nedir neler nelerdir ederim edebilir edebilirim olmalı istiyorum
+şey şeyler bilgi bilmek öğrenmek söyler söyleyebilir misiniz musunuz alabilir alabilirim
 """.split())
+
+# Öğrencilerin kendi kelimeleri ile yönergedeki terimler arasında köprü. Arama ve konu tespiti
+# bu genişletilmiş metin üzerinden yapılır ("hafta sonu" → cumartesi, "SGK" → sigorta).
+SYNONYMS: list[tuple[str, str]] = [
+    (r"hafta\s*sonu|haftasonu", "cumartesi pazar"),
+    (r"\bevrak", "belge"),
+    (r"\bmaaş|\bpara\b|ücretli|harçlık", "ücret"),
+    (r"\bsgk\b|e-?devlet|işe giriş", "sigorta"),
+    (r"\bmühür", "kaşe"),
+    (r"staj\s*yer|iş\s*yer|\bşirket|\bkurum\b", "işyeri firma"),
+    (r"yurt\s*dışı|yurtdışı|erasmus", "yurt dışı erasmus"),
+    (r"\bobs\b|\bnot(um|umu|lar)?\b", "not danışman"),
+    (r"\bteslim", "yükle teslim"),
+    (r"\bgün önce|\bgün öncesinden|\bgün önceden", "gün önce başvuru"),
+    (r"\bdefter", "defter staj defteri"),
+    (r"\bfiş\b|\bsicil", "sicil fişi"),
+]
+_SYN_RX = [(re.compile(p, re.IGNORECASE), extra) for p, extra in SYNONYMS]
+
+
+def expand(text: str) -> str:
+    """Metne eşanlamlı terimleri ekler (orijinal kelimeler korunur)."""
+    low = tr_lower(text)
+    extra = [e for rx, e in _SYN_RX if rx.search(low)]
+    return text + (" " + " ".join(extra) if extra else "")
 
 
 _MASKS = [
