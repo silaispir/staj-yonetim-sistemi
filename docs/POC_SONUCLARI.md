@@ -40,7 +40,24 @@ Yorum:
 Sayfa başlığı, "Tarih/Gün" satırı ve imza alanı gibi her sayfada tekrar eden şablon satırları sayımdan ve özetten çıkarılır;
 yalnızca öğrencinin yazdığı içerik değerlendirilir.
 
-## 3. Yerel LLM denemesi — Ollama `qwen2.5:3b` (geliştirme bilgisayarı)
+## 3. Staj sicil fişi ön kontrolü — kural tabanlı
+
+`python scripts/poc_degerlendirme.py` çıktısının ikinci tablosu. Fiş, onaylı başvuruyla (5 Temmuz – 2 Ağustos 2027, 20 iş günü) karşılaştırılır.
+
+| Belge | Beklenen | Sonuç | Geçti/Kaldı/Belirsiz | Kalan kontroller | Doğru |
+|---|---|---|---|---|---|
+| sicil_fisi_dogru.pdf | uygun | uygun | 15/0/0 | — | ✅ |
+| sicil_fisi_kasesiz.pdf | eksik | eksik | 14/1/0 | firma_kase | ✅ |
+| sicil_fisi_eksik_gun.pdf | eksik | eksik | 14/1/0 | calisilan_gun | ✅ |
+| sicil_fisi_puan_eksik.pdf | eksik | eksik | 13/2/0 | puanlar, sonuc | ✅ |
+| sicil_fisi_taranmis.pdf | incelenmeli | incelenmeli | 1/0/14 | — | ✅ |
+
+**Doğruluk: 5/5.** Önemli sınır: gerçek sicil fişi kâğıt olarak gelir ve taranır, yani son satırdaki durum olağan durumdur.
+Kural tabanlı sağlayıcı taranmış fişi okuyamaz; 14 maddeyi "komisyon kontrolü" olarak işaretler ve tahmin yürütmez.
+Otomatik okuma için görsel yetenekli bir model gerekir (`OLLAMA_VISION_MODEL` veya yalnızca sahte belgeyle `claude`);
+bu yol sahte bir görsel modelle test edildi (`tests/test_record_sheet.py`), gerçek modelle ve gerçek el yazısı fişlerle ölçülmedi.
+
+## 4. Yerel LLM denemesi — Ollama `qwen2.5:3b` (geliştirme bilgisayarı)
 
 | Soru | Model ham çıktısı | Sistemin son cevabı (korumalarla) |
 |---|---|---|
@@ -64,7 +81,7 @@ yalnızca öğrencinin yazdığı içerik değerlendirilir.
    - Bilgi tabanında karşılığı olmayan ayırt edici terim içeren sorular (IDF-ağırlıklı kapsama < 0,62) cevaplanmaz, komisyona gider.
 3. Modelin güçlü olduğu yer **defter özeti** gibi serbest metin üretimi; burada da sayısal tespitler (kopya, kısa sayfa, tarih dışı kayıt) kurallarla yapılır.
 
-## 4. Claude API
+## 5. Claude API
 
 Kod hazır ve sahte istemciyle test edildi (`tests/test_ai_providers.py`: model adı, yapılandırılmış çıktı şeması, PDF belge bloğu,
 kişisel veri maskeleme, ret yanıtı). Canlı ölçüm için kimlik bilgisi gerekir:

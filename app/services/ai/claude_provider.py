@@ -18,6 +18,8 @@ from app.services.ai.base import (
     DOC_READ_SCHEMA,
     LOGBOOK_PROMPT,
     LOGBOOK_SCHEMA,
+    RECORD_READ_PROMPT,
+    RECORD_READ_SCHEMA,
     AIProvider,
     build_chat_user_message,
     build_logbook_message,
@@ -62,13 +64,19 @@ class ClaudeProvider(AIProvider):
             raise RuntimeError(f"Beklenmeyen yanıt (stop_reason={response.stop_reason})")
         return json.loads(text)
 
-    def read_application_document(self, pdf_bytes: bytes, text: str) -> dict:
+    def _read_pdf(self, pdf_bytes: bytes, prompt: str, schema: dict) -> dict:
         content = [
             {"type": "document", "source": {"type": "base64", "media_type": "application/pdf",
                                              "data": base64.standard_b64encode(pdf_bytes).decode()}},
-            {"type": "text", "text": DOC_READ_PROMPT},
+            {"type": "text", "text": prompt},
         ]
-        return self._structured(content, DOC_READ_SCHEMA, effort="medium")
+        return self._structured(content, schema, effort="medium")
+
+    def read_application_document(self, pdf_bytes: bytes, text: str) -> dict:
+        return self._read_pdf(pdf_bytes, DOC_READ_PROMPT, DOC_READ_SCHEMA)
+
+    def read_record_sheet(self, pdf_bytes: bytes, text: str) -> dict:
+        return self._read_pdf(pdf_bytes, RECORD_READ_PROMPT, RECORD_READ_SCHEMA)
 
     def summarize_logbook(self, pages: list[str], analysis: dict) -> dict:
         msg = LOGBOOK_PROMPT + "\n\n" + mask_pii(build_logbook_message(pages, analysis))

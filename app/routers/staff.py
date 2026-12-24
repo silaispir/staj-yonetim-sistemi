@@ -135,10 +135,23 @@ async def record_sheet(app_id: int, request: Request, belge: UploadFile = File(.
                        user: User = Depends(require_staff), db: Session = Depends(get_db)):
     app = _app(db, app_id)
     try:
-        workflow.upload_record_sheet(db, app, user, await belge.read(), belge.filename or "sicil.pdf")
-        flash(request, "Sicil fişi arşive eklendi.", "success")
+        report = workflow.upload_record_sheet(db, app, user, await belge.read(), belge.filename or "sicil.pdf",
+                                              get_provider(settings_store.get(db, "ai_provider")))
+        flash(request, f"Sicil fişi arşive eklendi; ön kontrolde {report['summary']['gecti']}/{report['total']} madde geçti.",
+              "success" if report["decision"] == "uygun" else "warning")
     except (UploadError, workflow.WorkflowError) as exc:
         db.rollback()
+        flash(request, str(exc), "error")
+    return redirect(f"/komisyon/basvurular/{app_id}")
+
+
+@router.post("/basvurular/{app_id}/sicil-kontrol", dependencies=[Depends(verify_csrf)])
+def recheck_record_sheet(app_id: int, request: Request, user: User = Depends(require_staff), db: Session = Depends(get_db)):
+    app = _app(db, app_id)
+    try:
+        workflow.recheck_record_sheet(db, app, get_provider(settings_store.get(db, "ai_provider")))
+        flash(request, "Sicil fişi yeniden kontrol edildi.", "success")
+    except workflow.WorkflowError as exc:
         flash(request, str(exc), "error")
     return redirect(f"/komisyon/basvurular/{app_id}")
 

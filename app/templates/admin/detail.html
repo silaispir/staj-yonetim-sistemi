@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% from "partials/macros.html" import status, csrf_field, report, timeline, documents, logbook, journey %}
+{% from "partials/macros.html" import status, csrf_field, report, timeline, documents, logbook, journey, record_sheet %}
 {% block title %}{{ app.student.full_name }} — Başvuru #{{ app.id }}{% endblock %}
 {% block content %}
 {% set S = AppStatus %}
 {% set form_doc = app.active_doc(DocKind.BASVURU_FORMU) %}
 {% set log_doc = app.active_doc(DocKind.STAJ_DEFTERI) %}
+{% set sicil_doc = app.active_doc(DocKind.SICIL_FISI) %}
 <div class="page-head">
   <div><h1>{{ app.student.full_name }} <small class="muted">#{{ app.id }}</small></h1>
     <p>{{ app.student.student_no }} · {{ app.internship_type }} · {{ app.company_name }} · {{ app.start_date|trdate }} – {{ app.end_date|trdate }} ({{ app.workdays }} iş günü)</p></div>
@@ -49,6 +50,11 @@
         <form method="post" action="/komisyon/basvurular/{{ app.id }}/defter-ozet" class="no-print">{{ csrf_field(csrf) }}<button class="btn btn-sm" type="submit">Yeniden özetle</button></form></div>
       {{ logbook(app.logbook_summary) }}
       {% if app.status == S.DEFTER_INCELEMEDE %}
+      {% if not sicil_doc %}
+        <div class="alert alert-warning">Sicil fişi henüz yüklenmedi. Staj, defter ve sicil fişi birlikte değerlendirilerek onaylanır (Madde 13).</div>
+      {% elif app.record_sheet_report and app.record_sheet_report.decision != 'uygun' %}
+        <div class="alert alert-warning">Sicil fişi ön kontrolünde {{ app.record_sheet_report.summary.kaldi }} eksik, {{ app.record_sheet_report.summary.belirsiz }} elle kontrol edilecek madde var. Onaylamadan önce aşağıdaki raporu inceleyin.</div>
+      {% endif %}
       <form method="post" action="/komisyon/basvurular/{{ app.id }}/defter-karar">
         {{ csrf_field(csrf) }}
         <h3>Sayfa sayfa</h3>
@@ -71,12 +77,18 @@
 
     {% if app.status in (S.STAJDA, S.DEFTER_INCELEMEDE, S.DEFTER_DUZELTME, S.STAJ_ONAYLANDI, S.AKTARILDI) %}
     <div class="card">
-      <h3>Staj sicil fişi (arşiv)</h3>
-      <p class="muted">Mühürlü zarfla gelen sicil fişini tarayıp yükleyin; bir yıl sonra aradığınızda sistemde bulursunuz.</p>
+      <div class="card-head"><h2><svg class="icon"><use href="#i-file"/></svg> Staj sicil fişi</h2>
+        {% if sicil_doc %}<form method="post" action="/komisyon/basvurular/{{ app.id }}/sicil-kontrol" class="no-print">{{ csrf_field(csrf) }}<button class="btn btn-sm" type="submit" title="Seçili YZ sağlayıcısıyla">Yeniden kontrol et</button></form>{% endif %}</div>
+      {% if sicil_doc %}
+        {{ record_sheet(app.record_sheet_report) }}
+        {% if not app.record_sheet_report %}<p class="muted">Bu fiş ön kontrol eklenmeden önce yüklenmiş. “Yeniden kontrol et” ile raporu oluşturabilirsiniz.</p>{% endif %}
+        <p><a class="btn btn-sm" href="/dosya/{{ sicil_doc.id }}" target="_blank" rel="noopener">Fişi yeni sekmede aç</a></p>
+      {% endif %}
+      <p class="muted">Mühürlü zarfla gelen sicil fişini tarayıp yükleyin: arşive eklenir ve onaylanan başvuruyla karşılaştırılır (tarihler, iş günü, puanlar, imza ve kaşe).</p>
       <form method="post" action="/komisyon/basvurular/{{ app.id }}/sicil-fisi" enctype="multipart/form-data" class="row">
         {{ csrf_field(csrf) }}
         <input type="file" name="belge" accept="application/pdf" required aria-label="Sicil fişi">
-        <button class="btn" type="submit"><svg class="icon"><use href="#i-upload"/></svg>Sicil fişini yükle</button>
+        <button class="btn" type="submit"><svg class="icon"><use href="#i-upload"/></svg>{{ 'Yeni sürüm yükle' if sicil_doc else 'Sicil fişini yükle ve kontrol et' }}</button>
       </form>
     </div>
     {% endif %}

@@ -11,11 +11,11 @@ from sqlalchemy.orm import Session
 
 from app.models import AppStatus, Application, DocKind, Question, QuestionStatus, Role, StatusEvent, User, utcnow
 from app.security import hash_password
-from app.services import knowledge, sample_docs as sd
+from app.services import knowledge, record_sheet, sample_docs as sd
 from app.services.ai.rule_provider import RuleProvider
 from app.services.calendar import get_calendar
 from app.services.logbook import summarize_logbook
-from app.services.workflow import _add_document, run_precheck
+from app.services.workflow import _add_document, _form_snapshot, run_precheck
 
 STAFF_EMAIL, STAFF_PASSWORD = "komisyon@ornek.edu.tr", "Komisyon123!"
 STUDENT_EMAIL, STUDENT_PASSWORD = "ogrenci@ornek.edu.tr", "Ogrenci123!"
@@ -98,6 +98,15 @@ def seed_demo(db: Session) -> bool:
                     doc = _add_document(db, app, DocKind.STAJ_DEFTERI, lb, "staj_defteri.pdf", u)
                     db.flush()
                     app.logbook_summary = {**summarize_logbook(lb, rule, start, end), "document_id": doc.id}
+                    # Sicil fişi: stajı onaylanan öğrencide eksiksiz, incelemedekinde kaşesiz (demo)
+                    complete = target == AppStatus.STAJ_ONAYLANDI
+                    sheet = sd.record_sheet_pdf(
+                        sd.default_record_fields(ad_soyad=name, ogrenci_no=no, firma_adi=company, baslangic=f["baslangic"],
+                                                 bitis=f["bitis"], calisilan_gun=str(wd),
+                                                 duzenleme_tarihi=(end + timedelta(days=1)).strftime("%d.%m.%Y")),
+                        signatures=("firma_imza", "firma_kase") if complete else ("firma_imza",), seed=i)
+                    _add_document(db, app, DocKind.SICIL_FISI, sheet, "staj_sicil_fisi.pdf", staff)
+                    app.record_sheet_report = record_sheet.run_checks(_form_snapshot(app), sheet, rule)
                 if st == AppStatus.STAJ_ONAYLANDI:
                     app.internship_approved_at = now
     db.flush()

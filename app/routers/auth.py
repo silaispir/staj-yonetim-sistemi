@@ -1,17 +1,33 @@
 from __future__ import annotations
 
 import re
+from datetime import timedelta
 
 from fastapi import APIRouter, Depends, Form, Request
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Role, User, utcnow
-from app.security import audit, current_user, flash, hash_password, require_user, start_session, verify_csrf, verify_password
+from app.models import AuditLog, Role, User, utcnow
+from app.security import audit, client_ip, current_user, flash, hash_password, require_user, start_session, verify_csrf, verify_password
 from app.web import redirect, render
 
 router = APIRouter()
+
+# Şifre deneme (kaba kuvvet) koruması: sayaç denetim kaydından okunur, sunucu yeniden başlasa da korunur
+LOGIN_WINDOW_MINUTES = 15
+MAX_FAILS_PER_ACCOUNT_AND_IP = 5   # aynı adresten aynı hesaba
+MAX_FAILS_PER_ACCOUNT = 20         # farklı adreslerden aynı hesaba (dağıtık deneme)
+MAX_FAILS_PER_IP = 30              # aynı adresten farklı hesaplara
+
+
+def _too_many_failures(db: Session, account: str, ip: str | None) -> bool:
+    since = utcnow() - timedelta(minutes=LOGIN_WINDOW_MINUTES)
+    failed = select(func.count(AuditLog.id)).where(AuditLog.action == "giris_basarisiz", AuditLog.created_at >= since)
+    by_account = db.scalar(failed.where(AuditLog.target == account)) or 0
+    by_ip = (db.scalar(failed.where(AuditLog.ip == ip)) or 0) if ip else 0
+    by_both = (db.scalar(failed.where(AuditLog.target == account, AuditLog.ip == ip)) or 0) if ip else by_account
+    return by_both >= MAX_FAILS_PER_ACCOUNT_AND_IP or by_account >= MAX_FAILS_PER_ACCOUNT or by_ip >= MAX_FAILS_PER_IP
 
 
 @router.get("/giris")
@@ -23,9 +39,15 @@ def login_page(request: Request, user: User | None = Depends(current_user)):
 
 @router.post("/giris", dependencies=[Depends(verify_csrf)])
 def login(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.email == email.strip().lower()))
+    account = email.strip().lower()[:200]
+    if _too_many_failures(db, account, client_ip(request)):
+        audit(db, request, None, "giris_engellendi", account)
+        db.commit()
+        return render(request, "auth/login.html", email=email, status_code=429,
+                      error=f"Çok fazla hatalı deneme yapıldı. Lütfen {LOGIN_WINDOW_MINUTES} dakika sonra tekrar deneyin.")
+    user = db.scalar(select(User).where(User.email == account))
     if not user or not user.is_active or not verify_password(password, user.password_hash):
-        audit(db, request, None, "giris_basarisiz", email[:200])
+        audit(db, request, None, "giris_basarisiz", account)
         db.commit()
         return render(request, "auth/login.html", error="E-posta veya şifre hatalı.", email=email, status_code=401)
     start_session(request, user)

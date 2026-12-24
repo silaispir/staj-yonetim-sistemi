@@ -50,7 +50,7 @@ Belge (PDF) ──► Algılama ──────────────► Ya
 
 ### 2. Strategy deseni ile değiştirilebilir YZ
 
-`app/services/ai/base.py` üç işlevi tanımlar: `read_application_document`, `summarize_logbook`, `answer_question`.
+`app/services/ai/base.py` dört işlevi tanımlar: `read_application_document`, `read_record_sheet`, `summarize_logbook`, `answer_question`.
 Her sağlayıcı aynı JSON şemasını döndürür (Claude'da `output_config.format`, Ollama'da `format` alanıyla zorlanır).
 `call_with_fallback` herhangi bir hata/ret durumunda kural tabanlı sağlayıcıya düşer; sistem YZ sunucusu kapalıyken de çalışır.
 
@@ -102,7 +102,7 @@ erDiagram
 | Katman | Seçim | Gerekçe |
 |---|---|---|
 | Web | FastAPI + Jinja2 (sunucu tarafı) | Tek dil (Python), YZ kütüphaneleriyle doğal uyum; JavaScript olmadan da çalışan, erişilebilir sayfalar |
-| Veri | SQLAlchemy 2 + SQLite | Kurulumsuz demo; `DATABASE_URL` ile PostgreSQL'e geçiş |
+| Veri | SQLAlchemy 2 + SQLite + Alembic | Kurulumsuz demo; `DATABASE_URL` ile PostgreSQL'e geçiş; şema değişiklikleri göç dosyalarıyla, kayıt kaybetmeden uygulanır |
 | PDF | pypdf (okuma), reportlab (üretim), pypdfium2 (görsel modele PNG) | Saf Python, sunucuya ek kurulum gerektirmez |
 | Excel | openpyxl | Staj bürosu ve danışman listeleri |
 | YZ | Ollama (on-prem), Anthropic SDK (demo) | Bkz. YZ seçenekleri belgesi |

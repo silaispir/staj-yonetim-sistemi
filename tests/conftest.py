@@ -20,22 +20,31 @@ os.environ.update({
 })
 
 import pytest  # noqa: E402
+from alembic.script import ScriptDirectory  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import text  # noqa: E402
 
 from app.config import get_settings  # noqa: E402
-from app.database import Base, SessionLocal, engine  # noqa: E402
+from app.database import Base, SessionLocal, alembic_config, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Role, User  # noqa: E402
 from app.security import hash_password  # noqa: E402
 from app.services import knowledge  # noqa: E402
 
 STAFF = ("komisyon@test.edu.tr", "Komisyon123!")
+HEAD = ScriptDirectory.from_config(alembic_config()).get_current_head()
 
 
 @pytest.fixture(autouse=True)
 def fresh_db():
+    # Hız için tablolar modellerden kurulur ve "güncel" olarak işaretlenir; göç dosyalarının aynı
+    # şemayı ürettiğini test_guvenlik.py doğrular.
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    with engine.begin() as conn:
+        conn.execute(text("CREATE TABLE IF NOT EXISTS alembic_version (version_num VARCHAR(32) NOT NULL PRIMARY KEY)"))
+        conn.execute(text("DELETE FROM alembic_version"))
+        conn.execute(text("INSERT INTO alembic_version (version_num) VALUES (:v)"), {"v": HEAD})
     s = get_settings()
     for d in (s.storage_dir, s.outbox_dir):
         shutil.rmtree(d, ignore_errors=True)

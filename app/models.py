@@ -158,6 +158,9 @@ class Application(Base):
     logbook_rejected_pages: Mapped[list | None] = mapped_column(JSON)
     logbook_note: Mapped[str | None] = mapped_column(Text)
 
+    # Staj sicil fişi ön kontrolü (işyerinin verdiği puanlar ve sonuç dahil)
+    record_sheet_report: Mapped[dict | None] = mapped_column(JSON)
+
     batch_id: Mapped[int | None] = mapped_column(ForeignKey("batches.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)

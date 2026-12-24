@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterator
+from pathlib import Path
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -36,7 +38,27 @@ def get_db() -> Iterator[Session]:
         db.close()
 
 
-def init_db() -> None:
-    from app import models  # noqa: F401  (tabloların kaydı için)
+MIGRATIONS = Path(__file__).parent / "migrations"
+BASELINE = "0001"  # Alembic eklenmeden önce `create_all` ile kurulmuş veritabanlarının şeması
 
-    Base.metadata.create_all(engine)
+
+def alembic_config():
+    from alembic.config import Config
+
+    cfg = Config()
+    cfg.set_main_option("script_location", str(MIGRATIONS).replace("%", "%%"))
+    return cfg
+
+
+def init_db() -> None:
+    """Şemayı en güncel sürüme getirir. Yeni sütun/tablo eklemek için:
+    `alembic revision --autogenerate -m "açıklama"` — mevcut kayıtlar korunur."""
+    logging.getLogger("alembic.runtime.plugins").setLevel(logging.WARNING)  # açılışta gereksiz satırlar
+    from alembic import command
+    from sqlalchemy import inspect
+
+    cfg = alembic_config()
+    tables = set(inspect(engine).get_table_names())
+    if "users" in tables and "alembic_version" not in tables:
+        command.stamp(cfg, BASELINE)  # eski kurulum: tablolar var, sürüm kaydı yok
+    command.upgrade(cfg, "head")

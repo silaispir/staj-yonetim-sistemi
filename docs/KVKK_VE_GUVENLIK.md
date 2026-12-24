@@ -33,14 +33,16 @@ yurt dışına veri aktarımı sayılır ve ek hukuki koşullar gerektirir. Bu n
 | CSRF | Tüm POST isteklerinde form alanı veya `X-CSRF-Token` başlığı ile belirteç doğrulaması |
 | XSS | Jinja2 otomatik kaçış; **CSP** `script-src 'self'; style-src 'self'` (satır içi betik/stil yok) |
 | Güvenlik başlıkları | `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy` |
-| Yetkilendirme | Rol tabanlı (öğrenci / komisyon); öğrenci yalnızca kendi başvuru ve belgelerini görür (başkasınınkine 404) |
+| Yetkilendirme | Rol tabanlı (öğrenci / komisyon); öğrenci yalnızca kendi başvuru ve belgelerini görür (başkasınınkine 404); **sicil fişini** (işyerinin gizli değerlendirmesi) yalnızca komisyon açabilir |
 | Dosya yükleme | Boyut sınırı, uzantı + **dosya imzası** doğrulaması, UUID adlandırma, yol geçişi (path traversal) koruması |
 | Denetim kaydı | Giriş, belge indirme, karar, gönderim, ayar değişikliği gibi işlemler `AuditLog`'a yazılır (`/komisyon/denetim`) |
 | Kötüye kullanım | Sohbet API'sinde oturum başına dakikada 12 soru sınırı |
+| Şifre deneme koruması | 15 dakikada aynı adresten aynı hesaba 5, bir hesaba toplam 20, bir adresten toplam 30 hatalı denemeden sonra giriş geçici olarak kapanır; sayaç denetim kaydından okunur (sunucu yeniden başlasa da korunur) |
 | Veri minimizasyonu | Staj bürosuna yalnızca onaylanan öğrencilerin işe giriş bildirimi için gereken bilgileri gider; T.C. no ekranlarda maskelenir |
 | Saklama süresi | `RETENTION_YEARS` (varsayılan 5); eski belge sürümleri silinmez, pasif tutulur |
 
-Bu önlemler `tests/test_workflow.py::test_yetkilendirme_ve_csrf` ve `test_sahte_uzanti_reddedilir` ile doğrulanır.
+Bu önlemler `tests/test_workflow.py::test_yetkilendirme_ve_csrf`, `test_sahte_uzanti_reddedilir`, `tests/test_guvenlik.py` (şifre deneme koruması)
+ve `tests/test_record_sheet.py::test_komisyon_yukler_rapor_olusur_ogrenci_acamaz` ile doğrulanır.
 
 ## Üretime geçiş kontrol listesi
 

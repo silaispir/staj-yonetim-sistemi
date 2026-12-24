@@ -59,11 +59,11 @@ def read_pdf(data: bytes) -> PdfContent:
     return content
 
 
-def parse_form_fields(text: str) -> dict[str, str]:
-    """Formdaki 'Etiket: değer' satırlarını alan sözlüğüne çevirir."""
+def parse_form_fields(text: str, fields: dict[str, str] | None = None) -> dict[str, str]:
+    """Formdaki 'Etiket: değer' satırlarını alan sözlüğüne çevirir (varsayılan: başvuru formu alanları)."""
     values: dict[str, str] = {}
     lines = [ln.strip() for ln in text.splitlines()]
-    for key, label in FIELDS.items():
+    for key, label in (fields or FIELDS).items():
         pattern = re.compile(rf"^{re.escape(label)}\s*:\s*(.*)$", re.IGNORECASE)
         for ln in lines:
             m = pattern.match(ln)
@@ -76,11 +76,12 @@ def parse_form_fields(text: str) -> dict[str, str]:
     return values
 
 
-def signatures_present(content: PdfContent, page_index: int = 0) -> dict[str, bool]:
+def signatures_present(content: PdfContent, page_index: int = 0,
+                       regions: dict[str, tuple[float, float, float, float]] | None = None) -> dict[str, bool]:
     """Şablondaki imza/kaşe bölgelerinde görsel (taranmış imza/kaşe) var mı?"""
     placements = content.images.get(page_index, [])
     result = {}
-    for key, (x0, y0, x1, y1) in SIGNATURE_REGIONS.items():
+    for key, (x0, y0, x1, y1) in (regions or SIGNATURE_REGIONS).items():
         found = False
         for (x, y, w, h) in placements:
             cx, cy = x + w / 2, y + h / 2

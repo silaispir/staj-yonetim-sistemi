@@ -1,10 +1,12 @@
 # Staj Yönetim Sistemi
 
+[![Testler](https://github.com/silaispir/staj-yonetim-sistemi/actions/workflows/test.yml/badge.svg)](https://github.com/silaispir/staj-yonetim-sistemi/actions/workflows/test.yml)
+
 Yapay zekâ destekli, KVKK'ya uygun tasarlanmış **uçtan uca staj başvuru ve takip sistemi**.
 Öğrencinin başvuru formunu yüklemesinden danışmanın not girişine kadar tüm süreç tek bir siteden yürür:
 
 > Başvuru → YZ ön kontrolü (28 madde) → Komisyon onayı → Staj bürosuna toplu Excel → Onaylı belge →
-> Staj → Defter yükleme + YZ özeti → Sayfa bazında red / onay → Sicil fişi arşivi → Danışman listesine aktarım
+> Staj → Defter yükleme + YZ özeti → Sayfa bazında red / onay → Sicil fişi arşivi + ön kontrolü (15 madde) → Danışman listesine aktarım
 
 Proje, staj komisyonunun ders kaydında anlattığı gereksinimlerden çıkarılmıştır. Gereksinim → uygulama eşlemesi için
 [docs/GEREKSINIM_ANALIZI.md](docs/GEREKSINIM_ANALIZI.md) dosyasına bakın.
@@ -21,6 +23,7 @@ Proje, staj komisyonunun ders kaydında anlattığı gereksinimlerden çıkarıl
 | **Komisyon paneli** | Yapılacaklar listesi, filtreli başvuru listesi, ön kontrol raporu, onay/düzeltme/red, toplu seçim. |
 | **Staj bürosu entegrasyonu** | Onaylanan öğrenciler seçilip **tek Excel + tek e-posta** ile staj bürosuna gönderilir (adres Ayarlar'dan değişir). |
 | **Staj defteri analizi** | Defterin özeti, kullanılan teknolojiler, kısa / kopya / tarih dışı sayfalar otomatik çıkarılır; komisyon yalnızca sorunlu sayfaları reddedebilir. |
+| **Sicil fişi kontrolü** | Komisyonun tarayıp yüklediği sicil fişi arşivlenir ve **15 maddeye göre onaylı başvuruyla karşılaştırılır**: öğrenci, işyeri, tarihler, çalışılan iş günü (eksik gün), puanlar, sonuç, imza ve kaşe. İşyerinin değerlendirmesi gizlidir; öğrenci fişi ve puanları göremez. |
 | **Danışman listesi** | Onaylanan stajlar ortak Excel'e "Aktar"ılır; öğrenciye *"Staj süreciniz staj komisyonu tarafından tamamlanmıştır. Danışmanınızın not girişi beklenmektedir"* bildirimi gider. |
 | **Staj asistanı (chatbot)** | Sağ alttaki asistan yalnızca staj sorularını yönerge + onaylı SSS'den yanıtlar; tarih sorularını **akademik takvim ve resmî tatillerden hesaplar**; konu dışı soruları reddeder; bilemediğini uydurmaz, komisyona iletir. Komisyon cevaplayınca öğrenciye *"Sorunuz cevaplanmıştır"*, YZ cevabını doğrulayınca *"Size verilen yanıt doğrudur"* bildirimi gider. Benzer bekleyen sorular tek seferde cevaplanır. |
 | **Bildirim tercihleri** | Web (her zaman), e-posta, Telegram — öğrenci seçer. PWA olarak telefona kurulabilir. |
@@ -69,16 +72,18 @@ Kendi hesabınızda yayınlamak için Vercel projesine uzun, rastgele bir `SECRE
 1. `ogrenci@ornek.edu.tr` ile girin → **Yeni başvuru** → `samples/02_kasesiz.pdf` yükleyin → sistem "işyeri kaşesi yok" diyerek geri gönderir.
 2. **Yeniden yükle** ile `samples/01_dogru_form.pdf` → başvuru komisyona geçer.
 3. Komisyon hesabıyla onaylayın → **Başvurular › Onaylandı** filtresinde seçip **Staj bürosuna gönder** → `var/outbox/` altında Excel ekli e-posta oluşur.
-4. Sağ alttaki asistana sorun: *"5 Temmuz 2027'de başlarsam 20 iş günlük stajım ne zaman biter?"*, *"İME sınavı ne zaman?"*, *"Staj yerimde sadece teknisyen var, olur mu?"*
+4. Komisyon hesabıyla **Stajda** durumundaki bir başvuruyu açın → `samples/sicil_fisi_kasesiz.pdf` yükleyin → sistem fişi arşivler, puanları gösterir ve "işyeri kaşesi bulunamadı" der.
+5. Sağ alttaki asistana sorun: *"5 Temmuz 2027'de başlarsam 20 iş günlük stajım ne zaman biter?"*, *"İME sınavı ne zaman?"*, *"Staj yerimde sadece teknisyen var, olur mu?"*
 
 ## Testler
 
 ```powershell
-python -m pytest                         # 90 test: takvim, 28 kontrol, chatbot ve asistan değerlendirme seti, uçtan uca süreç, güvenlik, YZ sağlayıcıları
+python -m pytest                         # 118 test: takvim, 28 + 15 kontrol, chatbot ve asistan değerlendirme seti, uçtan uca süreç, güvenlik, şema güncellemesi, YZ sağlayıcıları
 python scripts/poc_degerlendirme.py      # örnek belgelerle başarım tablosu (PoC)
 ```
 
 Testler geçici bir veritabanı kullanır, ağa çıkmaz; Claude ve Ollama sağlayıcıları sahte istemcilerle doğrulanır.
+Her gönderimde (push) GitHub Actions aynı testleri ve PoC ölçümünü Python 3.11 ve 3.13 ile çalıştırır.
 
 ## Yapay zekâ sağlayıcıları
 
@@ -97,9 +102,11 @@ Gerçek modelle yapılan PoC denemesi ve bulgular: [docs/POC_SONUCLARI.md](docs/
 app/
 ├── main.py              FastAPI uygulaması, güvenlik başlıkları (CSP), oturum, hata sayfaları
 ├── models.py            Veri modeli + başvuru durum makinesi (11 durum)
+├── migrations/          Veritabanı şema güncellemeleri (Alembic); açılışta kendiliğinden uygulanır
 ├── routers/             auth · pages (bilgi sayfaları) · student · staff (komisyon) · api (chat, dosya)
 ├── services/
 │   ├── document_checks.py   28 maddelik ön kontrol (kurallar)
+│   ├── record_sheet.py      Staj sicil fişinin 15 maddelik ön kontrolü
 │   ├── document_reader.py   PDF metin/alan/imza-bölgesi okuma
 │   ├── calendar.py          Akademik takvim, resmî tatil, iş günü hesabı
 │   ├── workflow.py          Durum geçişleri, bildirimler, staj bürosu, aktarım
@@ -120,6 +127,13 @@ Ayrıntılar: [docs/MIMARI.md](docs/MIMARI.md) · KVKK ve güvenlik: [docs/KVKK_
 Tüm ayarlar ortam değişkenleri veya `.env` dosyasıyla verilir; örnekler [.env.example](.env.example) içinde.
 Staj bürosu e-posta adresi, YZ sağlayıcısı ve danışman listesi webhook'u **Komisyon › Ayarlar** sayfasından değiştirilir.
 SMTP veya Telegram tanımlı değilse giden mesajlar `var/outbox/` klasörüne `.eml` / `.txt` olarak yazılır (demo için).
+
+**Veritabanı şeması** [Alembic](https://alembic.sqlalchemy.org) ile sürümlenir. Uygulama her açılışta bekleyen güncellemeleri
+uygular; mevcut kayıtlar korunur. Modele yeni sütun/tablo eklediğinizde:
+
+```powershell
+alembic revision --autogenerate -m "açıklama"   # app/migrations/versions altında göç dosyası üretir
+```
 
 ## Lisans
 

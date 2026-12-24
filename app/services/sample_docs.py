@@ -20,7 +20,18 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
-from app.services.form_template import FIELDS, FORM_CODE_PREFIX, FORM_TITLE, SECTIONS, SIGNATURE_REGIONS
+from app.services.form_template import (
+    FIELDS,
+    FORM_CODE_PREFIX,
+    FORM_TITLE,
+    RECORD_CRITERIA,
+    RECORD_FIELDS,
+    RECORD_SECTIONS,
+    RECORD_SIGNATURE_REGIONS,
+    RECORD_TITLE,
+    SECTIONS,
+    SIGNATURE_REGIONS,
+)
 
 _FONT_CANDIDATES = [
     str(Path(__file__).resolve().parent.parent / "assets" / "fonts" / "DejaVuSans.ttf"),  # her ortamda aynı çıktı
@@ -158,6 +169,69 @@ def application_form_pdf(fields: dict, *, signatures=("ogrenci_imza", "firma_imz
         c.setFont(FONT, 10)
         c.drawString(50, h - 60, "(sayfa düzeni bozulmuş — formun devamı)")
         c.showPage()
+    c.save()
+    return buf.getvalue()
+
+
+def default_record_fields(**overrides) -> dict:
+    """Örnek sicil fişi alanları (varsayılan demo öğrencisi; 05.07–02.08.2027, 20 iş günü)."""
+    f = {
+        "ad_soyad": "Ayşe Yılmaz", "ogrenci_no": "220201001", "firma_adi": "Örnek Yazılım Teknolojileri A.Ş.",
+        "baslangic": "05.07.2027", "bitis": "02.08.2027", "calisilan_gun": "20", "devamsizlik": "0",
+        "devam": "95", "ilgi": "90", "bilgi": "85", "ekip": "90", "genel": "90", "sonuc": "Başarılı",
+        "yetkili": "Mert Aksoy", "yetkili_unvan": "Yazılım Geliştirme Müdürü (Bilgisayar Mühendisi)",
+        "duzenleme_tarihi": "03.08.2027",
+    }
+    f.update(overrides)
+    return f
+
+
+def record_sheet_pdf(fields: dict, *, signatures=("firma_imza", "firma_kase"), form_code: str = "STJ-F03 Rev.2",
+                     scanned: bool = False, seed: int = 11) -> bytes:
+    """Staj sicil fişi PDF'i. Gerçek fiş kâğıt olarak gelir; `scanned=True` onun taranmış hâlini benzetir."""
+    if scanned:
+        return _scanned(record_sheet_pdf(fields, signatures=signatures, form_code=form_code, seed=seed))
+    labels = {**RECORD_FIELDS, **RECORD_CRITERIA}
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    w, h = A4
+    c.setFont(FONT, 9)
+    c.drawString(40, h - 30, "T.C. ÖRNEK ÜNİVERSİTESİ — MÜHENDİSLİK FAKÜLTESİ")
+    c.drawRightString(w - 40, h - 30, f"{FORM_CODE_PREFIX} {form_code}")
+    c.setFont(FONT, 15)
+    c.drawCentredString(w / 2, h - 62, RECORD_TITLE)
+    y = h - 95
+    for section, keys in RECORD_SECTIONS.items():
+        c.setFillColorRGB(0.12, 0.23, 0.37)
+        c.rect(40, y - 4, w - 80, 16, fill=1, stroke=0)
+        c.setFillColorRGB(1, 1, 1)
+        c.setFont(FONT, 10)
+        c.drawString(46, y, section)
+        c.setFillColorRGB(0, 0, 0)
+        y -= 22
+        for k in keys:
+            c.drawString(50, y, f"{labels[k]}: {fields.get(k, '')}")
+            c.setStrokeColorRGB(0.85, 0.85, 0.85)
+            c.line(46, y - 5, w - 46, y - 5)
+            y -= 19
+        y -= 8
+    c.setFont(FONT, 8)
+    c.drawString(46, y, "Bu fiş işyeri yetkilisince doldurulur ve kapalı zarfla staj komisyonuna teslim edilir; öğrenciye verilmez.")
+    names = {"firma_imza": "İşyeri Yetkilisi İmzası", "firma_kase": "İşyeri Kaşesi"}
+    for key, (x0, y0, x1, y1) in RECORD_SIGNATURE_REGIONS.items():
+        c.setStrokeColorRGB(0.6, 0.6, 0.6)
+        c.rect(x0, y0, x1 - x0, y1 - y0 - 10, stroke=1, fill=0)
+        c.drawCentredString((x0 + x1) / 2, y0 - 10, names[key])
+        if key not in signatures:
+            continue
+        if key == "firma_kase":
+            png = stamp_png(fields.get("firma_adi") or "FİRMA")
+            c.drawImage(ImageReader(io.BytesIO(png)), (x0 + x1) / 2 - 55, (y0 + y1) / 2 - 60, 110, 110, mask="auto")
+        else:
+            c.drawImage(ImageReader(io.BytesIO(signature_png(seed))), x0 + 10, y0 + 15, x1 - x0 - 20, 55, mask="auto")
+    c.setFont(FONT, 7)
+    c.drawString(40, 30, "Bu belge staj yönetim sistemi demo verisidir; gerçek kişi/kurum bilgisi içermez.")
+    c.showPage()
     c.save()
     return buf.getvalue()
 

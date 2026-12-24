@@ -56,6 +56,7 @@ class Settings(BaseSettings):
     # Staj başvurusunun staj başlangıcından en az kaç gün önce yapılması gerektiği
     min_days_before_start: int = 15
     current_form_version: str = "STJ-F01 Rev.4"
+    current_record_sheet_version: str = "STJ-F03 Rev.2"
     # KVKK: belgelerin saklanma süresi (yıl)
     retention_years: int = 5
     # Staj defteri yalnızca staj bitiş tarihinden sonra yüklenebilsin mi?

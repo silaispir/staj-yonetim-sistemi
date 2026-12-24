@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.models import AppStatus, Application, Batch, Document, DocKind, StatusEvent, User, utcnow
-from app.services import export, notifications, settings_store, storage
+from app.services import export, notifications, record_sheet, settings_store, storage
 from app.services.ai.base import AIProvider
 from app.services.document_checks import run_checks
 from app.services.document_reader import page_count
@@ -110,6 +110,7 @@ def _form_snapshot(app: Application) -> dict:
         "full_name": app.student.full_name, "student_no": app.student.student_no, "tc_no": app.tc_no,
         "company_name": app.company_name, "start_date": app.start_date, "end_date": app.end_date,
         "saturday_included": app.saturday_included, "paid": app.paid,
+        "workdays": app.workdays, "supervisor_name": app.supervisor_name,
     }
 
 
@@ -238,12 +239,25 @@ def reject_logbook_pages(db: Session, app: Application, staff: User, pages: list
     db.commit()
 
 
-def upload_record_sheet(db: Session, app: Application, staff: User, data: bytes, filename: str) -> None:
-    """Elden teslim alınan staj sicil fişinin taranmış kopyası arşive eklenir."""
+def upload_record_sheet(db: Session, app: Application, staff: User, data: bytes, filename: str,
+                        provider: AIProvider | None = None) -> dict:
+    """Elden teslim alınan staj sicil fişinin taranmış kopyası arşive eklenir ve ön kontrolden geçer."""
     if app.status in (S.YZ_DUZELTME, S.INCELEMEDE, S.DUZELTME_ISTENDI, S.ONAYLANDI, S.IPTAL):
         raise WorkflowError("Sicil fişi staj başladıktan sonra yüklenebilir.")
     _add_document(db, app, DocKind.SICIL_FISI, data, filename, staff)
+    app.record_sheet_report = record_sheet.run_checks(_form_snapshot(app), data, provider)
     db.commit()
+    return app.record_sheet_report
+
+
+def recheck_record_sheet(db: Session, app: Application, provider: AIProvider | None = None) -> dict:
+    """Arşivdeki sicil fişini (ör. YZ sağlayıcısı değiştikten sonra) yeniden kontrol eder."""
+    doc = app.active_doc(DocKind.SICIL_FISI)
+    if not doc:
+        raise WorkflowError("Bu başvuru için sicil fişi yüklenmemiş.")
+    app.record_sheet_report = record_sheet.run_checks(_form_snapshot(app), storage.read(doc.stored_name), provider)
+    db.commit()
+    return app.record_sheet_report
 
 
 def approve_internship(db: Session, app: Application, staff: User, note: str | None = None) -> None:

@@ -39,6 +39,15 @@ VARIANTS = {
 }
 
 
+RECORD_VARIANTS = {
+    "sicil_fisi_dogru.pdf": ({}, {}),
+    "sicil_fisi_kasesiz.pdf": ({}, {"signatures": ("firma_imza",)}),
+    "sicil_fisi_eksik_gun.pdf": ({"calisilan_gun": "17", "devamsizlik": "3"}, {}),
+    "sicil_fisi_puan_eksik.pdf": ({"bilgi": "", "sonuc": ""}, {}),
+    "sicil_fisi_taranmis.pdf": ({}, {"scanned": True}),
+}
+
+
 def main() -> None:
     FORMS.mkdir(parents=True, exist_ok=True)
     SAMPLES.mkdir(parents=True, exist_ok=True)
@@ -62,6 +71,9 @@ def main() -> None:
     (SAMPLES / "staj_defteri_dogru.pdf").write_bytes(sd.logbook_pdf(base["ad_soyad"], base["firma_adi"], date(2026, 7, 6)))
     (SAMPLES / "staj_defteri_kopya_sayfali.pdf").write_bytes(
         sd.logbook_pdf(base["ad_soyad"], base["firma_adi"], date(2026, 7, 6), copy_page=True, short_page=True))
+    # Sicil fişleri: gerçekte kâğıt gelir ve komisyonca taranır; dijital olanlar kural tabanlı kontrolü dener
+    for name, (field_over, kwargs) in RECORD_VARIANTS.items():
+        (SAMPLES / name).write_bytes(sd.record_sheet_pdf(sd.default_record_fields(**field_over), **kwargs))
     (SAMPLES / "BILGI.txt").write_text(
         "Bu klasördeki tüm belgeler SAHTEDİR (demo/test amaçlı).\n"
         f"Demo öğrenci: {base['ad_soyad']} / {base['ogrenci_no']} / T.C. {base['tc_no']}\n"

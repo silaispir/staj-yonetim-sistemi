@@ -1,0 +1,29 @@
+name: Testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Bağımlılıkları kur
+        run: pip install -r requirements-dev.txt
+      - name: Testleri çalıştır
+        run: python -m pytest
+      - name: Örnek belgelerle ön kontrol doğruluğunu ölç (PoC)
+        run: python scripts/poc_degerlendirme.py

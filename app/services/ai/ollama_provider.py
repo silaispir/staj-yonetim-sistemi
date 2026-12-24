@@ -20,6 +20,8 @@ from app.services.ai.base import (
     DOC_READ_SCHEMA,
     LOGBOOK_PROMPT,
     LOGBOOK_SCHEMA,
+    RECORD_READ_PROMPT,
+    RECORD_READ_SCHEMA,
     AIProvider,
     build_chat_user_message,
     build_logbook_message,
@@ -57,11 +59,17 @@ class OllamaProvider(AIProvider):
         r.raise_for_status()
         return json.loads(r.json()["message"]["content"])
 
-    def read_application_document(self, pdf_bytes: bytes, text: str) -> dict:
+    def _read_pdf(self, pdf_bytes: bytes, prompt: str, schema: dict) -> dict:
         if not self.vision_model:
             return {}
         images = pdf_to_png_b64(pdf_bytes)
-        return self._chat([{"role": "user", "content": DOC_READ_PROMPT, "images": images}], DOC_READ_SCHEMA, model=self.vision_model)
+        return self._chat([{"role": "user", "content": prompt, "images": images}], schema, model=self.vision_model)
+
+    def read_application_document(self, pdf_bytes: bytes, text: str) -> dict:
+        return self._read_pdf(pdf_bytes, DOC_READ_PROMPT, DOC_READ_SCHEMA)
+
+    def read_record_sheet(self, pdf_bytes: bytes, text: str) -> dict:
+        return self._read_pdf(pdf_bytes, RECORD_READ_PROMPT, RECORD_READ_SCHEMA)
 
     def summarize_logbook(self, pages: list[str], analysis: dict) -> dict:
         msg = build_logbook_message(pages, analysis, max_chars_per_page=1500)

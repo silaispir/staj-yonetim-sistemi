@@ -47,3 +47,45 @@ SIGNATURE_LABELS = {
 
 # Öğrenci bilgi Excel dosyasında bulunması gereken sütunlar
 EXCEL_REQUIRED_COLUMNS = ["Öğrenci No", "Ad Soyad", "T.C. Kimlik No", "Firma Adı", "Başlangıç", "Bitiş"]
+
+
+# --- Staj sicil fişi (STJ-F03) ----------------------------------------------------
+# İşyeri yetkilisi doldurur; mühürlü zarfla komisyona gelir ve komisyonca taranıp yüklenir.
+RECORD_TITLE = "STAJ SİCİL FİŞİ"
+RECORD_CODE = "STJ-F03"
+
+RECORD_FIELDS: dict[str, str] = {
+    "ad_soyad": "Adı Soyadı",
+    "ogrenci_no": "Öğrenci Numarası",
+    "firma_adi": "Firma Adı",
+    "baslangic": "Staj Başlangıç Tarihi",
+    "bitis": "Staj Bitiş Tarihi",
+    "calisilan_gun": "Çalışılan İş Günü",
+    "devamsizlik": "Devamsızlık (Gün)",
+    "sonuc": "Sonuç",
+    "yetkili": "Değerlendiren Yetkili",
+    "yetkili_unvan": "Yetkili Unvanı",
+    "duzenleme_tarihi": "Düzenleme Tarihi",
+}
+
+# Değerlendirme ölçütleri (her biri 100 üzerinden puanlanır)
+RECORD_CRITERIA: dict[str, str] = {
+    "devam": "Devam ve Dakiklik",
+    "ilgi": "İşe İlgi ve Sorumluluk",
+    "bilgi": "Mesleki Bilgi ve Beceri",
+    "ekip": "Ekip Çalışması ve İletişim",
+    "genel": "Genel Değerlendirme",
+}
+
+RECORD_SECTIONS: dict[str, list[str]] = {
+    "ÖĞRENCİ VE İŞYERİ": ["ad_soyad", "ogrenci_no", "firma_adi"],
+    "STAJ BİLGİLERİ": ["baslangic", "bitis", "calisilan_gun", "devamsizlik"],
+    "DEĞERLENDİRME (100 ÜZERİNDEN)": [*RECORD_CRITERIA, "sonuc"],
+    "ONAY": ["yetkili", "yetkili_unvan", "duzenleme_tarihi"],
+}
+
+RECORD_SIGNATURE_REGIONS: dict[str, tuple[float, float, float, float]] = {
+    "firma_imza": (215, 70, 365, 170),
+    "firma_kase": (380, 60, 550, 180),
+}
+RECORD_SIGNATURE_LABELS = {"firma_imza": "İşyeri yetkilisi imzası", "firma_kase": "İşyeri kaşesi"}

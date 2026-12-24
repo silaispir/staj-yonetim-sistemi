@@ -6,7 +6,7 @@ import pytest
 
 from app.services import sample_docs as sd
 from app.services.ai import call_with_fallback
-from app.services.ai.base import CHAT_SCHEMA, DOC_READ_SCHEMA
+from app.services.ai.base import CHAT_SCHEMA, DOC_READ_SCHEMA, RECORD_READ_PROMPT, RECORD_READ_SCHEMA
 from app.services.ai.claude_provider import AIRefusalError, ClaudeProvider
 from app.services.ai.ollama_provider import OllamaProvider
 from app.services.ai.rule_provider import RuleProvider
@@ -38,6 +38,16 @@ def test_claude_belge_okuma_istegi():
     assert call["fallbacks"] == "default" and "server-side-fallback-2026-07-01" in call["betas"]
     assert call["output_config"]["format"]["schema"] == DOC_READ_SCHEMA
     assert call["messages"][0]["content"][0]["type"] == "document"
+
+
+def test_claude_sicil_fisi_okuma_istegi():
+    payload = {"fields": {}, "signatures": {"firma_imza": True, "firma_kase": True}, "notes": []}
+    p, msgs = _claude(payload)
+    assert p.read_record_sheet(sd.record_sheet_pdf(sd.default_record_fields(), scanned=True), "") == payload
+    call = msgs.calls[0]
+    assert call["output_config"]["format"]["schema"] == RECORD_READ_SCHEMA
+    assert call["messages"][0]["content"][0]["type"] == "document"
+    assert call["messages"][0]["content"][1]["text"] == RECORD_READ_PROMPT and "Genel Değerlendirme" in RECORD_READ_PROMPT
 
 
 def test_claude_sohbette_kisisel_veri_maskelenir():

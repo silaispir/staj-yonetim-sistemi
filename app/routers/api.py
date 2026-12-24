@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Document, QuestionStatus, User
+from app.models import DocKind, Document, QuestionStatus, User
 from app.security import audit, client_ip, current_user, require_user, verify_csrf
 from app.services import chatbot, settings_store, storage
 from app.services.ai import get_provider
@@ -51,6 +51,9 @@ def download(doc_id: int, request: Request, user: User = Depends(require_user), 
     doc = db.get(Document, doc_id)
     if not doc or (not user.is_staff and doc.application.student_id != user.id):
         raise HTTPException(404, "Belge bulunamadı")
+    if doc.kind == DocKind.SICIL_FISI and not user.is_staff:
+        # Sicil fişi işyerinin gizli değerlendirmesidir; öğrenci açamaz (Madde 12)
+        raise HTTPException(403, "Sicil fişini yalnızca staj komisyonu görüntüleyebilir.")
     audit(db, request, user, "belge_goruntuleme", f"document:{doc.id}")
     db.commit()
     data = storage.read(doc.stored_name)

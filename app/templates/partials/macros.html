@@ -120,12 +120,30 @@
         <div class="d-n">{{ d.original_name }}</div>
         <div class="d-m">{{ (d.size / 1024)|round(1) }} KB{% if d.page_count %} · {{ d.page_count }} sayfa{% endif %} · {{ d.uploaded_at|trdate }}</div>
       </div>
+      {% if staff or d.kind.value != 'sicil_fisi' %}
       <a class="btn btn-sm" href="/dosya/{{ d.id }}" target="_blank" rel="noopener" aria-label="{{ d.kind.label }} belgesini aç"><svg class="icon"><use href="#i-download"/></svg>Aç</a>
+      {% else %}
+      <span class="tag" title="İşyerinin değerlendirmesi gizlidir; yalnızca staj komisyonu görür.">gizli</span>
+      {% endif %}
     </li>
   {% else %}
     <li class="muted">Belge yok.</li>
   {% endfor %}
 </ul>
+{%- endmacro %}
+
+{# Staj sicil fişi: işyerinin verdiği puanlar + 15 maddelik ön kontrol #}
+{% macro record_sheet(r) -%}
+{% if r %}
+  <div class="row"><strong>Ön kontrol:</strong>
+    <span class="badge badge-{{ {'uygun': 'green', 'incelenmeli': 'amber', 'eksik': 'red'}.get(r.decision, 'gray') }}">{{ r.decision }}</span>
+    {% if r.outcome %}<strong>İşyeri sonucu:</strong> <span class="badge badge-{{ 'green' if r.outcome == 'Başarılı' else 'red' }}">{{ r.outcome }}</span>{% endif %}
+    {% if r.average is not none %}<small class="muted">· puan ortalaması {{ r.average }}</small>{% endif %}</div>
+  {% if r.average is not none %}
+  <p>{% for s in r.scores %}<span class="tag">{{ s.label }}: <strong>{{ s.value if s.value is not none else '—' }}</strong></span> {% endfor %}</p>
+  {% endif %}
+  {{ report(r, show_extracted=True) }}
+{% endif %}
 {%- endmacro %}
 
 {% macro logbook(s) -%}

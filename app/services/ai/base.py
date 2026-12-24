@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from app.services.form_template import FIELDS, SIGNATURE_LABELS
+from app.services.form_template import FIELDS, RECORD_CRITERIA, RECORD_FIELDS, RECORD_SIGNATURE_LABELS, SIGNATURE_LABELS
 
 
 class AIProvider(ABC):
@@ -21,6 +21,10 @@ class AIProvider(ABC):
     def read_application_document(self, pdf_bytes: bytes, text: str) -> dict:
         """Belgeden alanları ve imza/kaşe varlığını algılar.
         Dönüş: {"fields": {...}, "signatures": {...}, "notes": [...]}"""
+        return {}
+
+    def read_record_sheet(self, pdf_bytes: bytes, text: str) -> dict:
+        """Staj sicil fişinden alanları, puanları ve imza/kaşe varlığını algılar (aynı dönüş biçimi)."""
         return {}
 
     @abstractmethod
@@ -61,6 +65,45 @@ DOC_READ_SCHEMA = {
             "type": "object",
             "properties": {k: {"type": "boolean"} for k in SIGNATURE_LABELS},
             "required": list(SIGNATURE_LABELS),
+            "additionalProperties": False,
+        },
+        "notes": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["fields", "signatures", "notes"],
+    "additionalProperties": False,
+}
+
+_RECORD_KEYS = [*RECORD_FIELDS, *RECORD_CRITERIA, "form_kodu"]
+
+RECORD_READ_PROMPT = f"""Sen bir üniversite staj komisyonu için belge okuma asistanısın.
+Ekteki belge, işyeri yetkilisinin doldurduğu bir "Staj Sicil Fişi"nin taranmış hâlidir.
+Görevin YALNIZCA belgede gördüklerini aktarmak; yorum veya tahmin yapma.
+
+1) Aşağıdaki alanları belgede yazdığı haliyle çıkar (okunamıyorsa boş string ver):
+{chr(10).join(f'   - {k}: "{v}"' for k, v in RECORD_FIELDS.items())}
+   - form_kodu: sayfadaki "Form No:" değeri
+2) Değerlendirme puanlarını yalnızca sayı olarak ver (boşsa ya da okunamıyorsa boş string):
+{chr(10).join(f'   - {k}: "{v}"' for k, v in RECORD_CRITERIA.items())}
+3) signatures: şu öğelerin belgede GERÇEKTEN bulunup bulunmadığını true/false ver:
+{chr(10).join(f'   - {k}: {v}' for k, v in RECORD_SIGNATURE_LABELS.items())}
+   İmza alanı boş, sadece çizgi veya "imza" yazısı varsa false ver.
+4) notes: Komisyonun bilmesi gereken görsel sorunlar (silinti/kazıntı, üzeri çizilip değiştirilmiş
+   puan, farklı mürekkep, okunaksız bölüm vb.). Sorun yoksa boş liste.
+Tarihleri GG.AA.YYYY biçiminde yaz."""
+
+RECORD_READ_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "fields": {
+            "type": "object",
+            "properties": {k: {"type": "string"} for k in _RECORD_KEYS},
+            "required": _RECORD_KEYS,
+            "additionalProperties": False,
+        },
+        "signatures": {
+            "type": "object",
+            "properties": {k: {"type": "boolean"} for k in RECORD_SIGNATURE_LABELS},
+            "required": list(RECORD_SIGNATURE_LABELS),
             "additionalProperties": False,
         },
         "notes": {"type": "array", "items": {"type": "string"}},

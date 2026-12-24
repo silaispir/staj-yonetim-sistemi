@@ -27,7 +27,7 @@ Her gereksinim için sistemde nerede karşılandığı ve hangi testle doğrulan
 | G8 | Komisyon ıslak imzalı onay belgesini tarayıp öğrenciye geri yükler | `/komisyon/basvurular/{id}/onay-belgesi` → `STAJDA` | `test_tam_staj_sureci` |
 | G9 | Staj sonrası öğrenci defteri yükler, YZ özetler | `/basvurularim/{id}/defter`, `services/logbook.py` | `test_tam_staj_sureci` (özet, teknoloji, kopya sayfa) |
 | G10 | Komisyon belirli sayfaları reddedebilir, öğrenci yeniden yükler | `/defter-karar` (`pages[]`), `DEFTER_DUZELTME` | `test_tam_staj_sureci` |
-| G11 | Komisyon sicil fişini tarayıp arşive yükler | `/komisyon/basvurular/{id}/sicil-fisi` | uçtan uca tarayıcı denemesi |
+| G11 | Komisyon sicil fişini tarayıp arşive yükler; YZ sicil fişini de değerlendirir | `/komisyon/basvurular/{id}/sicil-fisi`, `services/record_sheet.py` — **15 madde**, onaylı başvuruyla karşılaştırma | `test_record_sheet` (12 hatalı varyant, taranmış fiş, gizlilik) |
 | G12 | Staj onaylanınca "Aktar" ile danışman ortak Excel listesine eklenir, öğrenciye "…Danışmanınızın not girişi beklenmektedir" bildirimi gider | `/komisyon/aktar`, `export.append_to_advisor_list`, `STUDENT_MESSAGES` | `test_tam_staj_sureci` |
 | G13 | Sağ altta chatbot; yalnızca staj sorularını yönerge + önceki soru-cevaplardan yanıtlar | `services/chatbot.py`, `knowledge.py`, `base.html` | `test_chatbot` |
 | G14 | Tarih sorularını akademik takvim ve tatillere göre hesaplar, uydurmaz | `chatbot.calendar_facts`, `services/calendar.py` | `test_tarih_sorusu_takvimden_hesaplanir`, `test_calendar` |
@@ -75,3 +75,7 @@ stateDiagram-v2
 - Öğrenci bilgi sisteminden (OBS) otomatik veri çekme ve tek oturum açma (SSO/LDAP).
 - SGK işe giriş bildiriminin staj bürosu sistemine doğrudan entegrasyonu (şu an Excel + e-posta).
 - Gerçek belgelerle (NDA kapsamında, kurum içinde) geniş ölçekli doğruluk ölçümü.
+- Çok birimli kullanım: ders kaydında sistemin önce fakülteye, sonra üniversiteye yayılması hedeflendi. Şu an tek bölüm
+  (tek yönerge, tek komisyon) varsayılır; bölüm bazında yönerge, takvim, form sürümü ve yetki ayrımı eklenmelidir.
+- İşyeri değerlendirmesinin çevrim içi alınması: sicil fişi hâlâ mühürlü zarfla geliyor. İşyeri yetkilisine tek kullanımlık
+  bağlantı gönderilip puanların doğrudan sisteme girilmesi, tarama ve okuma adımını tamamen kaldırır.
