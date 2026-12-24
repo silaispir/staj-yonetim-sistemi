@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import os
 import secrets
 
 from fastapi import Depends, HTTPException, Request
@@ -33,12 +34,33 @@ class LoginRequired(Exception):
     pass
 
 
+def _user_key(user: User) -> str:
+    return hashlib.sha256(user.email.encode()).hexdigest()[:16]
+
+
+def start_session(request: Request, user: User) -> None:
+    request.session.clear()  # oturum sabitleme (session fixation) koruması
+    request.session["uid"] = user.id
+    # Veritabanı sıfırlanırsa aynı numara başka bir kişiye verilebilir; oturum e-postaya da bağlanır
+    request.session["ukey"] = _user_key(user)
+
+
+def client_ip(request: Request | None) -> str | None:
+    if request is None:
+        return None
+    if os.getenv("VERCEL"):  # Vercel bu başlığı kendisi yazar, istemci değiştiremez
+        forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        if forwarded:
+            return forwarded
+    return request.client.host if request.client else None
+
+
 def current_user(request: Request, db: Session = Depends(get_db)) -> User | None:
     uid = request.session.get("uid")
     if not uid:
         return None
     user = db.get(User, uid)
-    if not user or not user.is_active:
+    if not user or not user.is_active or request.session.get("ukey") != _user_key(user):
         request.session.clear()
         return None
     return user
@@ -85,7 +107,7 @@ async def verify_csrf(request: Request) -> None:
 
 # --- Denetim kaydı (KVKK) --------------------------------------------------------
 def audit(db: Session, request: Request | None, user: User | None, action: str, target: str | None = None) -> None:
-    ip = request.client.host if request and request.client else None
+    ip = client_ip(request)
     db.add(AuditLog(user_id=user.id if user else None, action=action, target=target, ip=ip))
 
 

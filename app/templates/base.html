@@ -91,6 +91,10 @@
 <div class="ai-banner"><svg class="icon"><use href="#i-alert"/></svg> Yapay zekâ sağlayıcısı: <strong>{{ ai_provider_label }}</strong>. Veriler yurt dışına aktarılır; yalnızca sahte/test verisiyle kullanın (KVKK).</div>
 {% endif %}
 
+{% if ephemeral %}
+<div class="ai-banner"><svg class="icon"><use href="#i-info"/></svg> Tanıtım sürümü: gerçek kişisel bilgi veya belge girmeyin. Kayıtlar kalıcı değildir, düzenli olarak sıfırlanır.</div>
+{% endif %}
+
 <div class="toasts" aria-live="polite">
   {% for f in flashes %}
   <div class="toast {{ f.k }}" role="status" data-toast>

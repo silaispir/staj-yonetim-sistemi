@@ -1,7 +1,9 @@
 """Şablon motoru ve ortak görünüm yardımcıları."""
 from __future__ import annotations
 
+import hashlib
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 from fastapi import Request
@@ -38,13 +40,20 @@ def _tr_date(value) -> str:
 templates.env.filters["trdate"] = _tr_date
 templates.env.globals["AppStatus"] = AppStatus
 templates.env.globals["app_name"] = get_settings().app_name
+templates.env.globals["ephemeral"] = get_settings().ephemeral
 
 
 def _asset_version() -> str:
     """CSS/JS değişince tarayıcı ve service worker önbelleği eski dosyayı göstermesin diye sürüm eki."""
     static = Path(__file__).parent / "static"
-    files = [*static.glob("css/*.css"), *static.glob("js/*.js")]
-    return format(int(max((f.stat().st_mtime for f in files), default=0)), "x")
+    files = sorted([*static.glob("css/*.css"), *static.glob("js/*.js")])
+    return _content_hash(tuple((str(f), f.stat().st_mtime_ns) for f in files))
+
+
+@lru_cache(maxsize=4)
+def _content_hash(files: tuple[tuple[str, int], ...]) -> str:
+    # Sunucuya yüklenen dosyaların tarihi hep aynı olabilir; bu yüzden sürüm içerikten hesaplanır
+    return hashlib.sha256(b"".join(Path(f).read_bytes() for f, _ in files)).hexdigest()[:10]
 
 
 templates.env.globals["asset_v"] = _asset_version()  # render() dışındaki şablonlar için

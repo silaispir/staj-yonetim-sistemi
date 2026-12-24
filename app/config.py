@@ -5,6 +5,8 @@ Tüm ayarlar ortam değişkenlerinden (veya `.env` dosyasından) okunur.
 """
 from __future__ import annotations
 
+import os
+import tempfile
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -12,13 +14,14 @@ from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_SECRET = "degistir-beni-uretimde"
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BASE_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
 
     app_name: str = "Staj Yönetim Sistemi"
-    secret_key: str = "degistir-beni-uretimde"  # Üretimde mutlaka değiştirilmeli
+    secret_key: str = DEFAULT_SECRET  # Üretimde mutlaka değiştirilmeli
     database_url: str = f"sqlite:///{(BASE_DIR / 'var' / 'staj.db').as_posix()}"
     storage_dir: Path = BASE_DIR / "var" / "uploads"
     outbox_dir: Path = BASE_DIR / "var" / "outbox"
@@ -58,10 +61,28 @@ class Settings(BaseSettings):
     # Staj defteri yalnızca staj bitiş tarihinden sonra yüklenebilsin mi?
     enforce_logbook_after_end: bool = True
 
+    # Geçici disk (Vercel): kayıtlar sunucu uykuya geçince sıfırlanır, sitede uyarı gösterilir
+    ephemeral: bool = False
+
+
+def _apply_vercel(s: Settings) -> None:
+    """Vercel'de proje klasörü salt okunurdur; yalnızca geçici klasöre yazılabilir ve istek boyu 4,5 MB ile sınırlıdır."""
+    if s.secret_key == DEFAULT_SECRET:
+        # Varsayılan anahtar herkese açık depoda yazılı; onunla oturum çerezi taklit edilebilir
+        raise RuntimeError("Vercel'de SECRET_KEY ortam değişkeni tanımlanmalı (uzun, rastgele bir değer).")
+    tmp = Path(tempfile.gettempdir()) / "staj"
+    s.database_url = f"sqlite:///{(tmp / 'staj.db').as_posix()}"
+    s.storage_dir, s.outbox_dir = tmp / "uploads", tmp / "outbox"
+    s.max_upload_mb = min(s.max_upload_mb, 4)
+    s.secure_cookies = True
+    s.ephemeral = True
+
 
 @lru_cache
 def get_settings() -> Settings:
     s = Settings()
+    if os.getenv("VERCEL"):
+        _apply_vercel(s)
     s.storage_dir.mkdir(parents=True, exist_ok=True)
     s.outbox_dir.mkdir(parents=True, exist_ok=True)
     if s.database_url.startswith("sqlite:///"):

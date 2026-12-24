@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Document, QuestionStatus, User
-from app.security import audit, current_user, require_user, verify_csrf
+from app.security import audit, client_ip, current_user, require_user, verify_csrf
 from app.services import chatbot, settings_store, storage
 from app.services.ai import get_provider
 
@@ -35,7 +35,7 @@ def _rate_limited(key: str) -> bool:
 
 @router.post("/api/chat", dependencies=[Depends(verify_csrf)])
 def chat(payload: ChatIn, request: Request, user: User | None = Depends(current_user), db: Session = Depends(get_db)):
-    key = f"u{user.id}" if user else f"ip{request.client.host if request.client else '-'}"
+    key = f"u{user.id}" if user else f"ip{client_ip(request) or '-'}"
     if _rate_limited(key):
         raise HTTPException(429, "Çok fazla soru gönderdiniz, lütfen bir dakika bekleyin.")
     provider = get_provider(settings_store.get(db, "ai_provider"))

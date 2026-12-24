@@ -23,6 +23,7 @@ from reportlab.pdfgen import canvas
 from app.services.form_template import FIELDS, FORM_CODE_PREFIX, FORM_TITLE, SECTIONS, SIGNATURE_REGIONS
 
 _FONT_CANDIDATES = [
+    str(Path(__file__).resolve().parent.parent / "assets" / "fonts" / "DejaVuSans.ttf"),  # her ortamda aynı çıktı
     "C:/Windows/Fonts/DejaVuSans.ttf", "C:/Windows/Fonts/arial.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/dejavu/DejaVuSans.ttf",
     "/Library/Fonts/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf",

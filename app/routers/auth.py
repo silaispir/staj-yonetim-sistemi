@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Role, User, utcnow
-from app.security import audit, current_user, flash, hash_password, require_user, verify_csrf, verify_password
+from app.security import audit, current_user, flash, hash_password, require_user, start_session, verify_csrf, verify_password
 from app.web import redirect, render
 
 router = APIRouter()
@@ -28,8 +28,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), d
         audit(db, request, None, "giris_basarisiz", email[:200])
         db.commit()
         return render(request, "auth/login.html", error="E-posta veya şifre hatalı.", email=email, status_code=401)
-    request.session.clear()  # oturum sabitleme (session fixation) koruması
-    request.session["uid"] = user.id
+    start_session(request, user)
     audit(db, request, user, "giris")
     db.commit()
     nxt = request.query_params.get("next", "")
@@ -80,8 +79,7 @@ def register(
     db.flush()
     audit(db, request, user, "kayit_kvkk_onay")
     db.commit()
-    request.session.clear()
-    request.session["uid"] = user.id
+    start_session(request, user)
     flash(request, "Hesabınız oluşturuldu. Staj başvurunuzu yapabilirsiniz.", "success")
     return redirect("/basvurularim")
 

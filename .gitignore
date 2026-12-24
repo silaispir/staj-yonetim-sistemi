@@ -10,9 +10,12 @@ venv/
 # Çalışma verisi (veritabanı, yüklenen belgeler, giden e-postalar) — KVKK: depoya girmez
 var/
 .env
+.vercel
 
 # IDE / OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+.env.local

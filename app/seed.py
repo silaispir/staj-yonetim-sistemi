@@ -46,11 +46,12 @@ def seed_demo(db: Session) -> bool:
         return False
     knowledge.seed_knowledge(db)
     now = utcnow()
+    student_hash = hash_password(STUDENT_PASSWORD)  # demo öğrencilerin şifresi aynı; açılış süresini kısaltır
     staff = User(role=Role.KOMISYON, email=STAFF_EMAIL, full_name="Dr. Öğr. Üyesi Deniz Kaya (Staj Komisyonu Bşk.)",
                  password_hash=hash_password(STAFF_PASSWORD), kvkk_consent_at=now)
     student = User(role=Role.OGRENCI, email=STUDENT_EMAIL, full_name="Ayşe Yılmaz", student_no="220201001",
                    program="Bilgisayar Mühendisliği", advisor_name="Doç. Dr. Ali Yıldız", phone="0532 111 22 33",
-                   password_hash=hash_password(STUDENT_PASSWORD), kvkk_consent_at=now)
+                   password_hash=student_hash, kvkk_consent_at=now)
     db.add_all([staff, student])
     db.flush()
 
@@ -58,7 +59,7 @@ def seed_demo(db: Session) -> bool:
     rule = RuleProvider()
     for i, (name, no, email, company, start, end, target, variant) in enumerate(DEMO_STUDENTS, start=2):
         u = User(role=Role.OGRENCI, email=email, full_name=name, student_no=no, program="Bilgisayar Mühendisliği",
-                 advisor_name="Doç. Dr. Ali Yıldız", password_hash=hash_password(STUDENT_PASSWORD), kvkk_consent_at=now,
+                 advisor_name="Doç. Dr. Ali Yıldız", password_hash=student_hash, kvkk_consent_at=now,
                  notify_email=False)
         db.add(u)
         db.flush()

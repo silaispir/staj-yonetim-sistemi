@@ -1,0 +1,20 @@
+# Vercel paketine girmeyenler (yerel veri ve gizli ayarlar asla yüklenmez)
+/var
+.env
+.env.*
+.git
+.vercel
+.venv
+venv
+__pycache__
+.pytest_cache
+.ruff_cache
+/tests
+/docs
+/samples
+/scripts
+/Dockerfile
+/docker-compose.yml
+# Bağımlılıklar requirements.txt'ten okunur; pyproject.toml yalnızca test/lint ayarı taşır
+/pyproject.toml
+/requirements-dev.txt

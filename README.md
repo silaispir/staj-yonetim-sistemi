@@ -46,6 +46,14 @@ docker compose up --build                          # yalnızca uygulama
 docker compose --profile ollama up --build         # + kurum içi LLM sunucusu
 ```
 
+### Canlı tanıtım sürümü (Vercel)
+
+<https://staj-yonetim-sistemi.vercel.app>
+
+Bu sürüm yalnızca tanıtım içindir; **gerçek kişisel bilgi veya belge girmeyin**. Vercel'de kalıcı disk olmadığı için veritabanı ve yüklenen dosyalar geçici klasörde tutulur: kayıtlar sunucu yeniden başlayınca demo verisine döner, aynı anda çalışan sunucular farklı veri gösterebilir. Dosya boyutu 4 MB ile sınırlıdır. Gerçek kullanım için Docker kurulumunu kalıcı diskle çalıştırın.
+
+Kendi hesabınızda yayınlamak için Vercel projesine uzun, rastgele bir `SECRET_KEY` ortam değişkeni ekleyip `vercel deploy --prod` çalıştırın.
+
 ### Demo hesapları
 
 | Rol | E-posta | Şifre |
@@ -66,7 +74,7 @@ docker compose --profile ollama up --build         # + kurum içi LLM sunucusu
 ## Testler
 
 ```powershell
-python -m pytest                         # 86 test: takvim, 28 kontrol, chatbot ve asistan değerlendirme seti, uçtan uca süreç, güvenlik, YZ sağlayıcıları
+python -m pytest                         # 90 test: takvim, 28 kontrol, chatbot ve asistan değerlendirme seti, uçtan uca süreç, güvenlik, YZ sağlayıcıları
 python scripts/poc_degerlendirme.py      # örnek belgelerle başarım tablosu (PoC)
 ```
 
