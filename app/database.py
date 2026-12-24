@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
@@ -18,6 +20,11 @@ def _make_engine(url: str):
     kwargs = {}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
+    else:
+        # Sunucusuz ortamda kopya başına az bağlantı; uykudan dönen kopyanın kopmuş bağlantısı yenilenir.
+        # Bağlantı havuzlayıcı (pgbouncer) arkasında hazırlanmış sorgular kapalı tutulur.
+        kwargs.update(pool_pre_ping=True, pool_size=2, max_overflow=3, pool_recycle=280,
+                      connect_args={"prepare_threshold": None})
     eng = create_engine(url, **kwargs)
     if url.startswith("sqlite"):
         @event.listens_for(eng, "connect")
@@ -40,6 +47,31 @@ def get_db() -> Iterator[Session]:
 
 MIGRATIONS = Path(__file__).parent / "migrations"
 BASELINE = "0001"  # Alembic eklenmeden önce `create_all` ile kurulmuş veritabanlarının şeması
+HEAD = "0003"      # en yeni göç dosyası (tests/test_guvenlik.py dosyalarla aynı olduğunu doğrular)
+STARTUP_LOCK = 7_112_025
+
+
+@contextmanager
+def startup_lock():
+    """Aynı anda açılan sunucu kopyaları şemayı ve demo verisini iki kez kurmasın (PostgreSQL).
+
+    Kilit bir işlemin içinde tutulur ve işlem bitince kendiliğinden bırakılır; bu yüzden bağlantı
+    havuzlayıcı arkasında da güvenlidir."""
+    if engine.dialect.name != "postgresql":
+        yield
+        return
+    with engine.connect() as conn:
+        conn.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": STARTUP_LOCK})
+        yield
+        conn.commit()
+
+
+def schema_version() -> str | None:
+    try:
+        with engine.connect() as conn:
+            return conn.scalar(text("SELECT version_num FROM alembic_version"))
+    except DBAPIError:
+        return None  # tablo yok: boş ya da Alembic'ten önceki veritabanı
 
 
 def alembic_config():
@@ -53,6 +85,8 @@ def alembic_config():
 def init_db() -> None:
     """Şemayı en güncel sürüme getirir. Yeni sütun/tablo eklemek için:
     `alembic revision --autogenerate -m "açıklama"` — mevcut kayıtlar korunur."""
+    if schema_version() == HEAD:
+        return  # güncel: Alembic'i yüklemeye gerek yok (soğuk açılış süresi)
     logging.getLogger("alembic.runtime.plugins").setLevel(logging.WARNING)  # açılışta gereksiz satırlar
     from alembic import command
     from sqlalchemy import inspect

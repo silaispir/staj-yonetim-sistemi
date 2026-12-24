@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import email
+import io
 from datetime import date
 
 from fastapi.testclient import TestClient
@@ -99,7 +100,7 @@ def test_tam_staj_sureci(client: TestClient, staff_client: TestClient, db):
     tok = csrf_of(staff_client, "/komisyon/basvurular?durum=staj_onaylandi")
     staff_client.post("/komisyon/aktar", data={"ids": [str(app_id)], "csrf_token": tok})
     assert _status(db, app_id) == AppStatus.AKTARILDI
-    ws = load_workbook(export.advisor_list_path()).active
+    ws = load_workbook(io.BytesIO(export.read_advisor_list())).active
     assert ws.max_row == 2 and ws.cell(2, 1).value == "220201001"
 
     titles = _titles(db, "ayse@test.edu.tr")

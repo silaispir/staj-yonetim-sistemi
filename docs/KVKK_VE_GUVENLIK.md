@@ -49,7 +49,7 @@ ve `tests/test_record_sheet.py::test_komisyon_yukler_rapor_olusur_ogrenci_acamaz
 - [ ] `SECRET_KEY` uzun ve rastgele, `SECURE_COOKIES=true`, HTTPS (ters vekil arkasında)
 - [ ] `SEED_DEMO_DATA=false`, demo hesapları silinmiş
 - [ ] `AI_PROVIDER=ollama` veya `rule`; `claude` kapalı
-- [ ] PostgreSQL + düzenli şifreli yedek; belge deposu için disk şifreleme
+- [ ] PostgreSQL + düzenli şifreli yedek; belge deposu için disk şifreleme. Veritabanı ve belgeler **kurumun kendi sunucusunda** olmalı: canlı tanıtımdaki bulut veritabanı (Neon, AB bölgesi) yurt dışına veri aktarımı sayılır ve yalnızca sahte veriyle kullanılabilir
 - [ ] Kurumsal SMTP ve (isteniyorsa) Telegram botu
 - [ ] KVKK aydınlatma metni hukuk birimince onaylanmış
 - [ ] Saklama süresi dolan kayıtlar için imha prosedürü

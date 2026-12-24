@@ -9,7 +9,9 @@ from pathlib import Path
 
 _TMP = Path(tempfile.mkdtemp(prefix="staj-test-"))
 os.environ.update({
-    "DATABASE_URL": f"sqlite:///{(_TMP / 'test.db').as_posix()}",
+    # TEST_DATABASE_URL verilirse testler o veritabanında (örn. PostgreSQL) çalışır; tabloları silinip yeniden kurulur
+    "DATABASE_URL": os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{(_TMP / 'test.db').as_posix()}",
+    "STORAGE_BACKEND": os.environ.get("TEST_STORAGE_BACKEND", "disk"),
     "STORAGE_DIR": str(_TMP / "uploads"),
     "OUTBOX_DIR": str(_TMP / "outbox"),
     "SEED_DEMO_DATA": "false",
@@ -20,19 +22,17 @@ os.environ.update({
 })
 
 import pytest  # noqa: E402
-from alembic.script import ScriptDirectory  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
 from app.config import get_settings  # noqa: E402
-from app.database import Base, SessionLocal, alembic_config, engine  # noqa: E402
+from app.database import HEAD, Base, SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Role, User  # noqa: E402
 from app.security import hash_password  # noqa: E402
 from app.services import knowledge  # noqa: E402
 
 STAFF = ("komisyon@test.edu.tr", "Komisyon123!")
-HEAD = ScriptDirectory.from_config(alembic_config()).get_current_head()
 
 
 @pytest.fixture(autouse=True)

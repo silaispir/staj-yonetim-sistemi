@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import get_settings
-from app.database import SessionLocal, init_db
+from app.database import SessionLocal, init_db, startup_lock
 from app.routers import api, auth, pages, staff, student
 from app.security import LoginRequired, current_user
 from app.web import redirect, render
@@ -26,17 +26,18 @@ STATIC = Path(__file__).parent / "static"
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    init_db()
     from app.seed import seed_demo, seed_minimal
 
-    with SessionLocal() as db:
-        if get_settings().seed_demo_data:
-            seed_demo(db)
-        else:
-            seed_minimal(db)
-        # Yönerge/SSS dosyaları ve site içeriği değiştiyse bilgi tabanı açılışta güncellenir
-        from app.services import knowledge
-        knowledge.seed_knowledge(db)
+    with startup_lock():
+        init_db()
+        with SessionLocal() as db:
+            if get_settings().seed_demo_data:
+                seed_demo(db)
+            else:
+                seed_minimal(db)
+            # Yönerge/SSS dosyaları ve site içeriği değiştiyse bilgi tabanı açılışta güncellenir
+            from app.services import knowledge
+            knowledge.seed_knowledge(db)
     yield
 
 

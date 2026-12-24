@@ -10,6 +10,7 @@ from openpyxl.utils import get_column_letter
 
 from app.config import get_settings
 from app.models import Application
+from app.services import storage
 
 HEADER_FILL = PatternFill("solid", fgColor="1F3A5F")
 HEADER_FONT = Font(bold=True, color="FFFFFF")
@@ -52,15 +53,26 @@ def staj_burosu_excel(apps: list[Application]) -> bytes:
     return buf.getvalue()
 
 
+ADVISOR_LIST = "danisman_listesi.xlsx"
+
+
 def advisor_list_path():
-    return get_settings().storage_dir.parent / "danisman_listesi.xlsx"
+    return get_settings().storage_dir.parent / ADVISOR_LIST
+
+
+def read_advisor_list() -> bytes | None:
+    """Ortak liste: diskte `var/danisman_listesi.xlsx`, veritabanı saklamada aynı adlı kayıt."""
+    if get_settings().storage_backend == "db":
+        return storage.read_optional(ADVISOR_LIST)
+    path = advisor_list_path()
+    return path.read_bytes() if path.exists() else None
 
 
 def append_to_advisor_list(apps: list[Application]) -> list[dict]:
     """Danışmanların not girişi için baktığı ortak listeye satır ekler."""
-    path = advisor_list_path()
-    if path.exists():
-        wb = load_workbook(path)
+    current = read_advisor_list()
+    if current:
+        wb = load_workbook(io.BytesIO(current))
         ws = wb.active
     else:
         wb = Workbook()
@@ -82,5 +94,10 @@ def append_to_advisor_list(apps: list[Application]) -> list[dict]:
         ws.append([row[c] for c in DANISMAN_COLUMNS])
         rows.append(row)
     _autosize(ws)
-    wb.save(path)
+    buf = io.BytesIO()
+    wb.save(buf)
+    if get_settings().storage_backend == "db":
+        storage.write(ADVISOR_LIST, buf.getvalue())
+    else:
+        advisor_list_path().write_bytes(buf.getvalue())
     return rows

@@ -5,9 +5,10 @@ from datetime import timedelta
 
 from sqlalchemy import inspect, select, text
 
-from app.database import BASELINE, Base, SessionLocal, alembic_config, engine, init_db
+from app.database import BASELINE, HEAD, Base, SessionLocal, alembic_config, engine, init_db, startup_lock
 from app.models import AuditLog, User, utcnow
 from app.routers.auth import LOGIN_WINDOW_MINUTES, MAX_FAILS_PER_ACCOUNT_AND_IP
+from app.services import export, storage
 from tests.conftest import STAFF, csrf_of
 
 
@@ -46,6 +47,19 @@ def _drop_everything() -> None:
         conn.execute(text("DROP TABLE IF EXISTS alembic_version"))
 
 
+def test_kodda_yazan_son_surum_goc_dosyalariyla_aynidir():
+    from alembic.script import ScriptDirectory
+
+    assert ScriptDirectory.from_config(alembic_config()).get_current_head() == HEAD
+
+
+def test_acilis_kilidi_altinda_guncel_sema_yeniden_kurulmaz():
+    with startup_lock():   # PostgreSQL'de danışma kilidi; SQLite'ta etkisiz
+        init_db()          # güncel şemada hiçbir şey yapmadan döner
+    with SessionLocal() as db:
+        assert db.scalar(select(User.email)) == STAFF[0]
+
+
 def test_bos_veritabaninda_goc_dosyalari_modellerle_ayni_semayi_kurar():
     from alembic.autogenerate import compare_metadata
     from alembic.migration import MigrationContext
@@ -65,8 +79,8 @@ def test_eski_kurulum_veri_kaybetmeden_guncellenir():
     with engine.begin() as conn:
         conn.execute(text("DROP TABLE alembic_version"))  # …ve sürüm kaydı olmayan eski veritabanı
         conn.execute(text("INSERT INTO users (role, email, password_hash, full_name, notify_email, notify_telegram, "
-                          "is_active, created_at) VALUES ('OGRENCI', 'eski@test.edu.tr', 'x', 'Eski Kayıt', 1, 0, 1, "
-                          "'2026-01-01 00:00:00')"))
+                          "is_active, created_at) VALUES ('OGRENCI', 'eski@test.edu.tr', 'x', 'Eski Kayıt', :t, :f, :t, "
+                          "'2026-01-01 00:00:00')"), {"t": True, "f": False})
     assert "record_sheet_report" not in {c["name"] for c in inspect(engine).get_columns("applications")}
 
     init_db()

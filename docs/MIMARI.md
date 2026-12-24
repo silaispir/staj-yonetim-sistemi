@@ -79,7 +79,7 @@ Güven ölçütü iki bileşenlidir: TF-IDF benzerliği **ve** IDF-ağırlıklı
 
 ### 5. Belge saklama
 
-- Dosyalar UUID adla `var/uploads/` altında, web kökünün dışında saklanır; indirme yalnızca yetki kontrolü yapan `/dosya/{id}` ile ve denetim kaydı düşülerek yapılır.
+- Dosyalar UUID adla `var/uploads/` altında, web kökünün dışında saklanır (`STORAGE_BACKEND=db` ise içerik veritabanındaki `stored_files` tablosuna yazılır: Vercel gibi kalıcı diski olmayan barındırmalar için); indirme yalnızca yetki kontrolü yapan `/dosya/{id}` ile ve denetim kaydı düşülerek yapılır.
 - Yeniden yüklenen belge eskisini silmez, pasif yapar (arşiv ve itiraz incelemesi için).
 - Yükleme türü uzantıya değil **dosya imzasına (magic bytes)** göre doğrulanır.
 
@@ -102,7 +102,7 @@ erDiagram
 | Katman | Seçim | Gerekçe |
 |---|---|---|
 | Web | FastAPI + Jinja2 (sunucu tarafı) | Tek dil (Python), YZ kütüphaneleriyle doğal uyum; JavaScript olmadan da çalışan, erişilebilir sayfalar |
-| Veri | SQLAlchemy 2 + SQLite + Alembic | Kurulumsuz demo; `DATABASE_URL` ile PostgreSQL'e geçiş; şema değişiklikleri göç dosyalarıyla, kayıt kaybetmeden uygulanır |
+| Veri | SQLAlchemy 2 + SQLite / PostgreSQL (psycopg 3) + Alembic | Yerelde kurulumsuz SQLite; canlı tanıtımda PostgreSQL (Neon). Testler ikisinde de çalışır; şema değişiklikleri göç dosyalarıyla, kayıt kaybetmeden uygulanır |
 | PDF | pypdf (okuma), reportlab (üretim), pypdfium2 (görsel modele PNG) | Saf Python, sunucuya ek kurulum gerektirmez |
 | Excel | openpyxl | Staj bürosu ve danışman listeleri |
 | YZ | Ollama (on-prem), Anthropic SDK (demo) | Bkz. YZ seçenekleri belgesi |

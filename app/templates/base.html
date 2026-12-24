@@ -93,6 +93,8 @@
 
 {% if ephemeral %}
 <div class="ai-banner"><svg class="icon"><use href="#i-info"/></svg> Tanıtım sürümü: gerçek kişisel bilgi veya belge girmeyin. Kayıtlar kalıcı değildir, düzenli olarak sıfırlanır.</div>
+{% elif public_demo %}
+<div class="ai-banner"><svg class="icon"><use href="#i-info"/></svg> Tanıtım sürümü: gerçek kişisel bilgi veya belge girmeyin. Demo hesapları herkese açıktır; girdiğiniz kayıtları başkaları görebilir.</div>
 {% endif %}
 
 <div class="toasts" aria-live="polite">

@@ -53,9 +53,15 @@ docker compose --profile ollama up --build         # + kurum içi LLM sunucusu
 
 <https://staj-yonetim-sistemi.vercel.app>
 
-Bu sürüm yalnızca tanıtım içindir; **gerçek kişisel bilgi veya belge girmeyin**. Vercel'de kalıcı disk olmadığı için veritabanı ve yüklenen dosyalar geçici klasörde tutulur: kayıtlar sunucu yeniden başlayınca demo verisine döner, aynı anda çalışan sunucular farklı veri gösterebilir. Dosya boyutu 4 MB ile sınırlıdır. Gerçek kullanım için Docker kurulumunu kalıcı diskle çalıştırın.
+Bu sürüm yalnızca tanıtım içindir; **gerçek kişisel bilgi veya belge girmeyin**. Demo hesapları herkese açık olduğu için girdiğiniz kayıtları başkaları görebilir.
 
-Kendi hesabınızda yayınlamak için Vercel projesine uzun, rastgele bir `SECRET_KEY` ortam değişkeni ekleyip `vercel deploy --prod` çalıştırın.
+Kayıtlar kalıcıdır: Vercel'de kalıcı disk olmadığından veriler projeye bağlı bir PostgreSQL veritabanında (Neon, Frankfurt) tutulur; yüklenen belgeler de aynı veritabanına yazılır (`STORAGE_BACKEND=db`). Aynı anda açılan sunucu kopyaları şemayı ve demo verisini bir kez kurar (danışma kilidi). Dosya boyutu Vercel'in istek sınırı nedeniyle 4 MB'tır; staj bürosu e-postası gerçekten gönderilmez (SMTP tanımlı değil).
+
+Kendi hesabınızda yayınlamak için:
+
+1. Vercel projesine uzun, rastgele bir `SECRET_KEY` ortam değişkeni ekleyin.
+2. Projeye bir PostgreSQL veritabanı bağlayın (ör. `vercel integration add neon`); `DATABASE_URL` kendiliğinden tanımlanır. Veritabanı bağlanmazsa uygulama geçici SQLite ile çalışır ve sitede "kayıtlar kalıcı değildir" uyarısı gösterir.
+3. `vercel deploy --prod` çalıştırın.
 
 ### Demo hesapları
 
@@ -78,12 +84,13 @@ Kendi hesabınızda yayınlamak için Vercel projesine uzun, rastgele bir `SECRE
 ## Testler
 
 ```powershell
-python -m pytest                         # 118 test: takvim, 28 + 15 kontrol, chatbot ve asistan değerlendirme seti, uçtan uca süreç, güvenlik, şema güncellemesi, YZ sağlayıcıları
+python -m pytest                         # 122 test: takvim, 28 + 15 kontrol, chatbot ve asistan değerlendirme seti, uçtan uca süreç, güvenlik, şema güncellemesi, YZ sağlayıcıları
 python scripts/poc_degerlendirme.py      # örnek belgelerle başarım tablosu (PoC)
 ```
 
 Testler geçici bir veritabanı kullanır, ağa çıkmaz; Claude ve Ollama sağlayıcıları sahte istemcilerle doğrulanır.
-Her gönderimde (push) GitHub Actions aynı testleri ve PoC ölçümünü Python 3.11 ve 3.13 ile çalıştırır.
+Her gönderimde (push) GitHub Actions aynı testleri ve PoC ölçümünü Python 3.11 ve 3.13 ile, ayrıca canlı kurulumdaki gibi PostgreSQL üzerinde çalıştırır.
+Testleri kendi PostgreSQL sunucunuzda denemek için `TEST_DATABASE_URL` (tabloları silinir!) ve `TEST_STORAGE_BACKEND=db` verin.
 
 ## Yapay zekâ sağlayıcıları
 

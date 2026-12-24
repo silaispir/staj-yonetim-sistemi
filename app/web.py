@@ -34,6 +34,12 @@ def _tr_date(value) -> str:
         return value.astimezone(TRT).strftime("%d.%m.%Y %H:%M")
     if isinstance(value, date):
         return value.strftime("%d.%m.%Y")
+    if isinstance(value, str):
+        # Rapor zamanı metin olarak (sunucunun yerel saatiyle) saklanır
+        try:
+            return datetime.fromisoformat(value).astimezone(TRT).strftime("%d.%m.%Y %H:%M")
+        except ValueError:
+            return value
     return str(value)
 
 
@@ -41,6 +47,7 @@ templates.env.filters["trdate"] = _tr_date
 templates.env.globals["AppStatus"] = AppStatus
 templates.env.globals["app_name"] = get_settings().app_name
 templates.env.globals["ephemeral"] = get_settings().ephemeral
+templates.env.globals["public_demo"] = get_settings().public_demo
 
 
 def _asset_version() -> str:

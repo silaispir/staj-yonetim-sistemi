@@ -4,6 +4,8 @@
   yalnızca veritabanında tutulur.
 * Tür (sihirli bayt) ve boyut kontrolü yapılır.
 * SHA-256 özeti tutulur (bütünlük / aynı dosyanın tekrar yüklenmesi tespiti).
+* `STORAGE_BACKEND=db` ise içerik diske değil veritabanına (`stored_files`) yazılır: Vercel gibi
+  kalıcı diski olmayan barındırmalarda belgeler böylece kaybolmaz.
 """
 from __future__ import annotations
 
@@ -12,6 +14,8 @@ import uuid
 from pathlib import Path
 
 from app.config import get_settings
+from app.database import SessionLocal
+from app.models import StoredFile
 
 ALLOWED = {
     "pdf": (b"%PDF", "application/pdf"),
@@ -38,9 +42,23 @@ def validate(data: bytes, filename: str, allowed: tuple[str, ...] = ("pdf",)) ->
     return ext, mime
 
 
+def _in_db() -> bool:
+    return get_settings().storage_backend == "db"
+
+
+def write(name: str, data: bytes) -> None:
+    """Dosyayı verilen adla yazar (varsa üzerine)."""
+    if not _in_db():
+        path_of(name).write_bytes(data)
+        return
+    with SessionLocal() as db:
+        db.merge(StoredFile(name=name, data=data, size=len(data)))
+        db.commit()
+
+
 def save(data: bytes, ext: str) -> tuple[str, str]:
     name = f"{uuid.uuid4().hex}.{ext}"
-    (get_settings().storage_dir / name).write_bytes(data)
+    write(name, data)
     return name, hashlib.sha256(data).hexdigest()
 
 
@@ -52,11 +70,30 @@ def path_of(stored_name: str) -> Path:
     return p
 
 
+def read_optional(stored_name: str) -> bytes | None:
+    if not _in_db():
+        p = path_of(stored_name)
+        return p.read_bytes() if p.exists() else None
+    with SessionLocal() as db:
+        row = db.get(StoredFile, stored_name)
+        return bytes(row.data) if row else None
+
+
 def read(stored_name: str) -> bytes:
-    return path_of(stored_name).read_bytes()
+    data = read_optional(stored_name)
+    if data is None:
+        raise FileNotFoundError(stored_name)
+    return data
 
 
 def delete(stored_name: str) -> None:
-    p = path_of(stored_name)
-    if p.exists():
-        p.unlink()
+    if not _in_db():
+        p = path_of(stored_name)
+        if p.exists():
+            p.unlink()
+        return
+    with SessionLocal() as db:
+        row = db.get(StoredFile, stored_name)
+        if row:
+            db.delete(row)
+            db.commit()

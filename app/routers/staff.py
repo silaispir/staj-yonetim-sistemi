@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -11,7 +11,7 @@ from app.models import AppStatus, Application, AuditLog, Batch, DocKind, Knowled
 from app.security import audit, flash, require_staff, verify_csrf
 from app.services import chatbot, export, settings_store, workflow
 from app.services.ai import PROVIDERS, get_provider
-from app.services.storage import UploadError
+from app.services.storage import ALLOWED, UploadError
 from app.web import redirect, render
 
 router = APIRouter(prefix="/komisyon")
@@ -285,6 +285,14 @@ def batches(request: Request, user: User = Depends(require_staff), db: Session =
     return render(request, "admin/batches.html", user=user, items=items)
 
 
+XLSX_MIME = ALLOWED["xlsx"][1]
+
+
+def _xlsx(data: bytes, filename: str) -> Response:
+    return Response(data, media_type=XLSX_MIME, headers={
+        "Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store"})
+
+
 @router.get("/gonderimler/{batch_id}/excel")
 def batch_excel(batch_id: int, request: Request, user: User = Depends(require_staff), db: Session = Depends(get_db)):
     from app.services import storage
@@ -294,16 +302,16 @@ def batch_excel(batch_id: int, request: Request, user: User = Depends(require_st
         raise HTTPException(404)
     audit(db, request, user, "excel_indirme", f"batch:{b.id}")
     db.commit()
-    return FileResponse(storage.path_of(b.excel_stored_name), filename=f"staj_burosu_gonderim_{b.id}.xlsx")
+    return _xlsx(storage.read(b.excel_stored_name), f"staj_burosu_gonderim_{b.id}.xlsx")
 
 
 @router.get("/danisman-listesi.xlsx")
 def advisor_list(request: Request, user: User = Depends(require_staff)):
-    path = export.advisor_list_path()
-    if not path.exists():
+    data = export.read_advisor_list()
+    if data is None:
         flash(request, "Henüz aktarılan öğrenci yok.", "info")
         return redirect("/komisyon")
-    return FileResponse(path, filename="danisman_listesi.xlsx")
+    return _xlsx(data, export.ADVISOR_LIST)
 
 
 @router.get("/denetim")

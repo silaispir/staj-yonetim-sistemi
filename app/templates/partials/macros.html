@@ -65,7 +65,7 @@
       <span class="l-ok">{{ r.summary.gecti }} geçti</span>
       <span class="l-fail">{{ r.summary.kaldi }} eksik</span>
       <span class="l-unk">{{ r.summary.belirsiz }} komisyon kontrolü</span>
-      <span class="l-meta">{{ r.created_at|replace('T', ' ') }} · {{ r.provider }}{% if r.is_scanned %} · taranmış belge{% endif %}</span>
+      <span class="l-meta">{{ r.created_at|trdate }} · {{ r.provider }}{% if r.is_scanned %} · taranmış belge{% endif %}</span>
     </div>
   </div>
   {% if r.ai_notes %}

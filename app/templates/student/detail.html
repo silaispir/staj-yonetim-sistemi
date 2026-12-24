@@ -8,13 +8,25 @@
   {{ status(app.status) }}
 </div>
 
+{% set needs_fix = app.status in (S.YZ_DUZELTME, S.DUZELTME_ISTENDI) %}
+{% set report_card %}
+    {% if app.ai_report %}
+    <div class="card">
+      <div class="card-head"><h2>Ön kontrol sonucu</h2></div>
+      {% if app.student_objection %}<div class="alert alert-info"><strong>İtirazınız:</strong> {{ app.student_objection }}</div>{% endif %}
+      {{ report(app.ai_report) }}
+    </div>
+    {% endif %}
+{% endset %}
 <div class="split">
   <div class="stack">
-    {% if app.status in (S.YZ_DUZELTME, S.DUZELTME_ISTENDI) %}
+    {# Düzeltme beklenirken önce neyin eksik olduğu, hemen altında yeniden yükleme görünür #}
+    {% if needs_fix %}{{ report_card }}{% endif %}
+    {% if needs_fix %}
     <div class="card highlight">
       <h2>Yapmanız gereken</h2>
       {% if app.status == S.DUZELTME_ISTENDI and app.commission_note %}<div class="alert alert-warning"><strong>Komisyon notu:</strong> {{ app.commission_note }}</div>{% endif %}
-      <p>Eksikleri giderip belgeyi yeniden yükleyin. Firmaya gitmeniz gerekiyorsa aşağıdaki listede tüm eksikler tek seferde görünür.</p>
+      <p>Yukarıdaki eksikleri giderip belgeyi yeniden yükleyin. Liste tüm eksikleri içerir; firmaya gitmeniz gerekiyorsa hepsini tek seferde tamamlayabilirsiniz.</p>
       <form method="post" action="/basvurularim/{{ app.id }}/yeniden-yukle" enctype="multipart/form-data">
         {{ csrf_field(csrf) }}
         <div class="grid grid-3">
@@ -65,13 +77,7 @@
 
     {{ journey(app) }}
 
-    {% if app.ai_report %}
-    <div class="card">
-      <div class="card-head"><h2>Ön kontrol sonucu</h2></div>
-      {% if app.student_objection %}<div class="alert alert-info"><strong>İtirazınız:</strong> {{ app.student_objection }}</div>{% endif %}
-      {{ report(app.ai_report) }}
-    </div>
-    {% endif %}
+    {% if not needs_fix %}{{ report_card }}{% endif %}
 
     <div class="card">
       <h2>Belgeler</h2>
