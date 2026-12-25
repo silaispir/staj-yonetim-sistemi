@@ -29,8 +29,10 @@
         <span class="f-state badge badge-amber">Kontrol ediliyor</span>
       </div>
       <div class="scan-meter"><div class="ticks">{% for c in checks %}<i class="gecti"></i>{% endfor %}</div><span class="scan-count">{{ checks|length }}/{{ checks|length }}</span></div>
-      <ul class="scan-feed" aria-hidden="true"></ul>
-      <div class="stamp stamp-ok scan-stamp" aria-hidden="true"><span class="s-org">Ön kontrol</span><span class="s-main">Komisyona iletildi</span><span class="s-date">Kritik eksik yok</span></div>
+      <div class="scan-body">
+        <ul class="scan-feed" aria-hidden="true"></ul>
+        <div class="stamp stamp-ok scan-stamp" aria-hidden="true"><span class="s-org">Ön kontrol</span><span class="s-main">Komisyona iletildi</span><span class="s-date">Kritik eksik yok</span></div>
+      </div>
       <div class="scan-verdict"><span class="mark mark-gecti">✓</span><span>Kritik eksik yok. Bir madde komisyonda elle kontrol edilecek; başvuru komisyona iletildi.</span></div>
       <ol hidden data-scan-src>{% for title, group, demo in checks %}<li data-g="{{ group }}" data-s="{{ demo }}">{{ title }}</li>{% endfor %}</ol>
     </div>

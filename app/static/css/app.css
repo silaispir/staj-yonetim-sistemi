@@ -610,8 +610,9 @@ footer.site a { color: var(--text-2); }
 .stamp .s-main { font-size: .88rem; font-weight: 700; letter-spacing: .08em; }
 .stamp-no { --ink: var(--red); --rot: 3deg; }
 @keyframes stamp-in { from { transform: rotate(var(--rot)) scale(1.9); opacity: 0; } 60% { transform: rotate(var(--rot)) scale(.96); opacity: 1; } to { transform: rotate(var(--rot)) scale(1); opacity: .9; } }
-.scan .inner { position: relative; }
-.scan-stamp { --rot: -7deg; position: absolute; right: 26px; bottom: 86px; background: var(--surface); animation: none; opacity: 0; pointer-events: none; }
+/* Mühür kontrol listesinin içine bağlıdır; alttaki sonuç kutusu kaç satır olursa olsun üstüne binmez */
+.scan-body { position: relative; }
+.scan-stamp { --rot: -5deg; position: absolute; right: 12px; bottom: 14px; background: var(--surface); animation: none; opacity: 0; pointer-events: none; }
 .scan.done .scan-stamp { animation: stamp-in .5s var(--ease) .25s both; }
 
 /* --- Giriş sayfası ---------------------------------------------------------------------- */
@@ -644,6 +645,9 @@ footer.site a { color: var(--text-2); }
   .split { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 820px) {
+  .scan-stamp { right: 6px; padding: 5px 10px 4px; }
+  .scan-stamp .s-main { font-size: .76rem; }
+  .scan-stamp .s-org, .scan-stamp .s-date { font-size: .58rem; }
   .tabs button { padding: 0 12px; }
   .tab-n { display: none; }
   .auth { grid-template-columns: 1fr; gap: 28px; margin-top: 0; }
