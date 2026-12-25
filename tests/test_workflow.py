@@ -110,6 +110,23 @@ def test_tam_staj_sureci(client: TestClient, staff_client: TestClient, db):
     assert len(history) == 9
 
 
+def test_ekranlar_sirayi_ve_karari_gosterir(client: TestClient, staff_client: TestClient, db):
+    """Öğrenci listesi sıranın kimde olduğunu söyler; komisyon kararı mühür olarak görünür; ayrıntı sekmelidir."""
+    register_student(client)
+    app_id = int(_submit(client, sd.application_form_pdf(FIELDS)).headers["location"].rsplit("/", 1)[1])
+    listing = client.get("/basvurularim").text
+    assert "Komisyonda" in listing and "Adım 3/8: Komisyon incelemesi" in listing
+    assert 'class="stamp' not in client.get(f"/basvurularim/{app_id}").text      # henüz karar yok: mühür basılmaz
+
+    detail = staff_client.get(f"/komisyon/basvurular/{app_id}").text
+    assert 'data-tabs="kontrol"' in detail and 'id="bolum-kontrol"' in detail and 'id="bolum-form"' in detail
+    tok = csrf_of(staff_client, f"/komisyon/basvurular/{app_id}")
+    staff_client.post(f"/komisyon/basvurular/{app_id}/karar", data={"decision": "onay", "note": "", "csrf_token": tok})
+
+    page = client.get(f"/basvurularim/{app_id}").text
+    assert 'class="stamp stamp-ok"' in page and "Evrak onaylandı" in page
+
+
 def test_eksik_evrak_duzeltme_ve_itiraz(client, staff_client, db):
     register_student(client)
     r = _submit(client, sd.application_form_pdf(FIELDS, signatures=("ogrenci_imza", "firma_imza")))

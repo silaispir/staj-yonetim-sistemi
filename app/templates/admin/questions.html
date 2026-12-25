@@ -24,7 +24,7 @@
         <form method="post" action="/komisyon/sorular/{{ q.id }}/dogrula">{{ csrf_field(csrf) }}<button class="btn btn-success btn-sm" type="submit">✓ Yanıt doğru — öğrenciye bildir</button></form>
         {% endif %}
       </div>
-      <details class="collapsible stack" {% if status == Q.YANIT_BEKLIYOR %}open{% endif %}>
+      <details class="collapsible stack" {% if status == Q.YANIT_BEKLIYOR and loop.first %}open{% endif %}>
         <summary>{{ 'Yanıtla' if status == Q.YANIT_BEKLIYOR else 'Yanıtı düzelt' }}</summary>
         <form method="post" action="/komisyon/sorular/{{ q.id }}/yanitla" class="stack">
           {{ csrf_field(csrf) }}

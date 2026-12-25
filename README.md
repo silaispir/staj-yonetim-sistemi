@@ -84,7 +84,7 @@ Kendi hesabınızda yayınlamak için:
 ## Testler
 
 ```powershell
-python -m pytest                         # 122 test: takvim, 28 + 15 kontrol, chatbot ve asistan değerlendirme seti, uçtan uca süreç, güvenlik, şema güncellemesi, YZ sağlayıcıları
+python -m pytest                         # 123 test: takvim, 28 + 15 kontrol, chatbot ve asistan değerlendirme seti, uçtan uca süreç, güvenlik, şema güncellemesi, YZ sağlayıcıları
 python scripts/poc_degerlendirme.py      # örnek belgelerle başarım tablosu (PoC)
 ```
 

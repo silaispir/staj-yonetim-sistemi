@@ -173,6 +173,35 @@
     paint();
   }
 
+  // --- Sekmeler (komisyon başvuru ayrıntısı). JS yoksa sekme çubuğu gizli kalır, bölümler alt alta görünür ---
+  $$("[data-tabs]").forEach((bar) => {
+    const btns = $$("[data-tab]", bar);
+    const panels = btns.map((b) => document.getElementById("bolum-" + b.dataset.tab));
+    if (btns.length < 2 || panels.some((p) => !p)) return;
+    const names = btns.map((b) => b.dataset.tab);
+    const show = (name, byUser) => {
+      btns.forEach((b, i) => {
+        const on = b.dataset.tab === name;
+        b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; panels[i].hidden = !on;
+        if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = b.offsetLeft - 8;  // dar ekranda seçili sekme görünsün
+      });
+      if (byUser) { try { history.replaceState(null, "", "#" + name); } catch (e) { /* dosya:// vb. */ } }
+    };
+    btns.forEach((b, i) => {
+      b.addEventListener("click", () => show(b.dataset.tab, true));
+      b.addEventListener("keydown", (e) => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const next = btns[(i + d + btns.length) % btns.length];
+        show(next.dataset.tab, true); next.focus();
+      });
+    });
+    const wanted = location.hash.slice(1);
+    bar.hidden = false;
+    show(names.includes(wanted) ? wanted : (names.includes(bar.dataset.tabs) ? bar.dataset.tabs : names[0]), false);
+  });
+
   // --- Ana sayfa: canlı ön kontrol gösterimi --------------------------------------------------
   const scan = $("[data-scan]");
   if (scan) {

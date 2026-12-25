@@ -1,23 +1,44 @@
 {% extends "base.html" %}
-{% from "partials/macros.html" import status, ticks %}
+{% from "partials/macros.html" import status, journey_mini, next_step %}
 {% block title %}Başvurularım{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Başvurularım</h1><p>Merhaba {{ user.full_name }}. Staj başvurularınızın güncel durumu aşağıda.</p></div>
+  <div><h1>Başvurularım</h1><p>Merhaba {{ user.full_name }}. Her başvurunun hangi adımda olduğu ve sıranın kimde olduğu aşağıda.</p></div>
   {% if not has_active %}<a class="btn btn-primary" href="/basvuru/yeni"><svg class="icon"><use href="#i-upload"/></svg>Yeni staj başvurusu</a>{% endif %}
 </div>
 {% if apps %}
-<div class="card table-wrap">
-  <table class="rtable">
-    <thead><tr><th>#</th><th>Staj</th><th>İşyeri</th><th>Tarihler</th><th>Durum</th><th>Ön kontrol</th><th></th></tr></thead>
-    <tbody>
+<div class="split">
+  <div class="stack">
     {% for a in apps %}
-      <tr><td class="r-id">{{ a.id }}</td><td class="r-sub">{{ a.internship_type }}</td><td class="r-title">{{ a.company_name }}</td>
-        <td data-label="Tarihler"><div>{{ a.start_date|trdate }} – {{ a.end_date|trdate }}<br><small class="muted">{{ a.workdays }} iş günü</small></div></td>
-        <td data-label="Durum">{{ status(a.status) }}</td><td data-label="Ön kontrol">{% if a.ai_report %}{{ ticks(a.ai_report, "sm") }}{% else %}<span class="muted">—</span>{% endif %}</td><td class="r-act"><a class="btn btn-sm" href="/basvurularim/{{ a.id }}">Ayrıntı</a></td></tr>
+    <article class="card app-card">
+      <div class="ac-top">
+        <div>
+          <small class="muted">{{ a.internship_type }}, başvuru #{{ a.id }}</small>
+          <h2><a href="/basvurularim/{{ a.id }}">{{ a.company_name }}</a></h2>
+          <p class="muted">{{ a.start_date|trdate }} – {{ a.end_date|trdate }}, {{ a.workdays }} iş günü</p>
+        </div>
+        {{ status(a.status) }}
+      </div>
+      {{ journey_mini(a) }}
+      {{ next_step(a) }}
+      <div class="row">
+        {% if a.ai_report %}<small class="muted">Ön kontrol: {{ a.ai_report.summary.gecti }}/{{ a.ai_report.total }} madde geçti{% if a.ai_report.summary.kaldi %}, {{ a.ai_report.summary.kaldi }} eksik{% endif %}</small>{% endif %}
+        <span class="spacer"></span>
+        <a class="btn btn-sm" href="/basvurularim/{{ a.id }}">Ayrıntıyı aç</a>
+      </div>
+    </article>
     {% endfor %}
-    </tbody>
-  </table>
+  </div>
+  <aside class="stack">
+    <div class="card">
+      <h3>Elinizin altında</h3>
+      <ul class="links">
+        <li><a href="/belgeler">Güncel formlar ve şablonlar</a><small class="muted">Başvuru formu, Ek-2, öğrenci bilgi Excel'i, defter sayfası</small></li>
+        <li><a href="/takvim">İş günü hesaplayıcı</a><small class="muted">Başlangıç tarihine göre stajın biteceği günü hesaplar</small></li>
+        <li><a href="/sorularim">Sorularım</a><small class="muted">Asistana ve komisyona sorduklarınız, verilen yanıtlar</small></li>
+      </ul>
+    </div>
+  </aside>
 </div>
 {% else %}
 <div class="card highlight">

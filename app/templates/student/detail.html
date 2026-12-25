@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% from "partials/macros.html" import status, csrf_field, report, timeline, documents, journey %}
+{% from "partials/macros.html" import status, csrf_field, report, timeline, documents, journey, stamp %}
 {% block title %}Başvuru #{{ app.id }}{% endblock %}
 {% block content %}
 {% set S = AppStatus %}
 <div class="page-head">
   <div><h1>{{ app.internship_type }} — {{ app.company_name }}</h1><p>{{ app.start_date|trdate }} – {{ app.end_date|trdate }} · {{ app.workdays }} iş günü</p></div>
-  {{ status(app.status) }}
+  <div class="head-marks">{{ stamp(app) }}{{ status(app.status) }}</div>
 </div>
 
 {% set needs_fix = app.status in (S.YZ_DUZELTME, S.DUZELTME_ISTENDI) %}

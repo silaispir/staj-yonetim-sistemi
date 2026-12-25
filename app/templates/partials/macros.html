@@ -30,6 +30,53 @@
   'defter_incelemede': (5, 5, False), 'defter_duzeltme': (5, 5, True),
   'staj_onaylandi': (7, 7, False), 'aktarildi': (7, 7, False),
 } %}
+{# Başvuru kartında kısa ilerleme: çentikler + kaçıncı adımda olduğu #}
+{% macro journey_mini(app) -%}
+{% set j = JMAP.get(app.status.value) %}
+{% if j %}
+{% set done, cur, err = j %}
+<div class="j-mini">
+  <span class="ticks" aria-hidden="true">{% for _ in JOURNEY %}<i class="{% if loop.index0 < done %}done{% elif loop.index0 == cur %}cur{% if err %} err{% endif %}{% endif %}"></i>{% endfor %}</span>
+  <small class="muted">Adım {{ cur + 1 }}/{{ JOURNEY|length }}: {{ JOURNEY[cur][0] }}</small>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{# Sıradaki adım: sıra kimde ve ne yapılacak #}
+{% set NEXT = {
+  'yz_duzeltme': ('Sıra sizde', 'Ön kontrolde eksik bulundu. Eksikleri giderip belgeyi yeniden yükleyin.'),
+  'incelemede': ('Komisyonda', 'Evraklarınız inceleniyor. Karar verilince bildirim alırsınız; sizden beklenen bir şey yok.'),
+  'duzeltme_istendi': ('Sıra sizde', 'Komisyon düzeltme istedi. Notu okuyup belgeyi yeniden yükleyin.'),
+  'onaylandi': ('Komisyonda', 'Evraklarınız onaylandı. Bilgileriniz sigorta girişi için staj bürosuna gönderilecek.'),
+  'staj_burosunda': ('Staj bürosunda', 'Sigorta girişiniz yapılıyor. Staja başlamadan önce e-Devlet\'ten SGK işe giriş bildirgenizi kontrol edin.'),
+  'stajda': ('Sıra sizde', 'Stajınız bitince staj defterinizi PDF olarak yükleyin.'),
+  'defter_incelemede': ('Komisyonda', 'Staj defteriniz inceleniyor. Karar verilince bildirim alırsınız.'),
+  'defter_duzeltme': ('Sıra sizde', 'Defterde düzeltme istendi. Reddedilen sayfaları düzeltip defteri yeniden yükleyin.'),
+  'staj_onaylandi': ('Komisyonda', 'Stajınız onaylandı. Kaydınız danışman listesine aktarılacak.'),
+  'aktarildi': ('Danışmanda', 'Süreç tamamlandı. Notunuzu danışmanınız OBS\'ye girecek.'),
+} %}
+{% macro next_step(app) -%}
+{% set n = NEXT.get(app.status.value) %}
+{% if n %}<p class="next-step{% if n[0] == 'Sıra sizde' %} mine{% endif %}"><span class="tag">{{ n[0] }}</span> {{ n[1] }}</p>{% endif %}
+{%- endmacro %}
+
+{# Komisyon kararının mührü. Yalnızca verilmiş bir karar için basılır; otomatik ön kontrol mühür basmaz. #}
+{% macro stamp(app) -%}
+{% set v = app.status.value %}
+{% if v in ('staj_onaylandi', 'aktarildi') %}{% set kind, line, when = 'ok', 'Staj kabul edildi', app.internship_approved_at %}
+{% elif v in ('duzeltme_istendi', 'defter_duzeltme') %}{% set kind, line, when = 'no', 'Düzeltme istendi', app.updated_at %}
+{% elif v == 'iptal' %}{% set kind, line, when = 'no', 'İptal edildi', app.updated_at %}
+{% elif app.approved_at and v not in ('yz_duzeltme', 'incelemede') %}{% set kind, line, when = 'ok', 'Evrak onaylandı', app.approved_at %}
+{% else %}{% set kind = '' %}{% endif %}
+{% if kind %}
+<div class="stamp stamp-{{ kind }}" role="img" aria-label="Staj komisyonu kararı: {{ line }}{% if when %}, {{ (when|trdate)[:10] }}{% endif %}">
+  <span class="s-org">Staj Komisyonu</span>
+  <span class="s-main">{{ line }}</span>
+  {% if when %}<span class="s-date">{{ (when|trdate)[:10] }}</span>{% endif %}
+</div>
+{% endif %}
+{%- endmacro %}
+
 {% macro journey(app, title='Staj sürecim', open=True) -%}
 {% set j = JMAP.get(app.status.value) %}
 {% if j %}

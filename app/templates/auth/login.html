@@ -2,7 +2,7 @@
 {% from "partials/macros.html" import csrf_field %}
 {% block title %}Giriş{% endblock %}
 {% block content %}
-<div class="grid grid-2">
+<div class="auth">
   <div class="card">
     <h1>Giriş yap</h1>
     {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
@@ -14,13 +14,13 @@
     </form>
     <p class="muted">Hesabınız yok mu? <a href="/kayit">Öğrenci kaydı oluşturun</a>.</p>
   </div>
-  <div class="card flat highlight">
-    <h2>Demo hesapları</h2>
+  <div class="auth-side">
+    <h2>Demo hesaplarıyla deneyin</h2>
     <p>Sistem demo verisiyle başlar; tüm kişi ve firma bilgileri sahtedir. Hesap bilgileri proje <code>README.md</code> dosyasındadır.</p>
-    <ul>
-      <li><strong>Staj komisyonu</strong> paneli: başvuru inceleme, toplu staj bürosu gönderimi, defter özeti, soru-cevap yönetimi.</li>
-      <li><strong>Öğrenci</strong>: yeni başvuru, ön kontrol sonucu, itiraz, defter yükleme, bildirimler.</li>
-    </ul>
+    <dl class="roles">
+      <dt>Staj komisyonu</dt><dd>Başvuru inceleme, toplu staj bürosu gönderimi, defter özeti, sicil fişi kontrolü, soru-cevap yönetimi.</dd>
+      <dt>Öğrenci</dt><dd>Yeni başvuru, ön kontrol sonucu, itiraz, defter yükleme, bildirimler.</dd>
+    </dl>
   </div>
 </div>
 {% endblock %}

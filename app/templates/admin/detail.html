@@ -1,15 +1,25 @@
 {% extends "base.html" %}
-{% from "partials/macros.html" import status, csrf_field, report, timeline, documents, logbook, journey, record_sheet %}
+{% from "partials/macros.html" import status, csrf_field, report, timeline, documents, logbook, journey, record_sheet, stamp %}
 {% block title %}{{ app.student.full_name }} — Başvuru #{{ app.id }}{% endblock %}
 {% block content %}
 {% set S = AppStatus %}
 {% set form_doc = app.active_doc(DocKind.BASVURU_FORMU) %}
 {% set log_doc = app.active_doc(DocKind.STAJ_DEFTERI) %}
 {% set sicil_doc = app.active_doc(DocKind.SICIL_FISI) %}
+{% set show_sicil = app.status in (S.STAJDA, S.DEFTER_INCELEMEDE, S.DEFTER_DUZELTME, S.STAJ_ONAYLANDI, S.AKTARILDI) %}
+{# Bölümler sekmelere ayrılır; ilk açılan, başvurunun o anki aşamasında bakılacak olandır. JavaScript yoksa hepsi alt alta görünür. #}
+{% set tabs = [] %}
+{% if app.logbook_summary %}{% set _ = tabs.append(('defter', 'Staj defteri', app.logbook_summary.analysis.metrics.sayfa ~ ' sayfa')) %}{% endif %}
+{% if show_sicil %}{% set _ = tabs.append(('sicil', 'Sicil fişi', (app.record_sheet_report.summary.gecti ~ '/' ~ app.record_sheet_report.total) if app.record_sheet_report else ('yüklendi' if sicil_doc else 'bekleniyor'))) %}{% endif %}
+{% set _ = tabs.append(('kontrol', 'Ön kontrol', (app.ai_report.summary.gecti ~ '/' ~ app.ai_report.total) if app.ai_report else '')) %}
+{% if form_doc %}{% set _ = tabs.append(('form', 'Başvuru formu', '')) %}{% endif %}
+{% if app.logbook_summary and app.status in (S.DEFTER_INCELEMEDE, S.DEFTER_DUZELTME, S.STAJ_ONAYLANDI, S.AKTARILDI) %}{% set first_tab = 'defter' %}
+{% elif app.status == S.STAJDA %}{% set first_tab = 'sicil' %}
+{% else %}{% set first_tab = 'kontrol' %}{% endif %}
 <div class="page-head">
   <div><h1>{{ app.student.full_name }} <small class="muted">#{{ app.id }}</small></h1>
     <p>{{ app.student.student_no }} · {{ app.internship_type }} · {{ app.company_name }} · {{ app.start_date|trdate }} – {{ app.end_date|trdate }} ({{ app.workdays }} iş günü)</p></div>
-  {{ status(app.status) }}
+  <div class="head-marks">{{ stamp(app) }}{{ status(app.status) }}</div>
 </div>
 
 <div class="split">
@@ -43,8 +53,13 @@
     </div>
     {% endif %}
 
+    <div class="tabs no-print" role="tablist" aria-label="Başvuru bölümleri" data-tabs="{{ first_tab }}" hidden>
+      {% for key, label, n in tabs %}<button type="button" role="tab" id="sekme-{{ key }}" data-tab="{{ key }}" aria-controls="bolum-{{ key }}">{{ label }}{% if n %}<span class="tab-n">{{ n }}</span>{% endif %}</button>{% endfor %}
+    </div>
+
     {# ---------------- Staj defteri ---------------- #}
     {% if app.logbook_summary %}
+    <div class="tab-panel" id="bolum-defter" role="tabpanel" aria-labelledby="sekme-defter">
     <div class="card">
       <div class="card-head"><h2><svg class="icon"><use href="#i-book"/></svg> Staj defteri özeti</h2>
         <form method="post" action="/komisyon/basvurular/{{ app.id }}/defter-ozet" class="no-print">{{ csrf_field(csrf) }}<button class="btn btn-sm" type="submit">Yeniden özetle</button></form></div>
@@ -73,9 +88,11 @@
       </form>
       {% endif %}
     </div>
+    </div>
     {% endif %}
 
-    {% if app.status in (S.STAJDA, S.DEFTER_INCELEMEDE, S.DEFTER_DUZELTME, S.STAJ_ONAYLANDI, S.AKTARILDI) %}
+    {% if show_sicil %}
+    <div class="tab-panel" id="bolum-sicil" role="tabpanel" aria-labelledby="sekme-sicil">
     <div class="card">
       <div class="card-head"><h2><svg class="icon"><use href="#i-file"/></svg> Staj sicil fişi</h2>
         {% if sicil_doc %}<form method="post" action="/komisyon/basvurular/{{ app.id }}/sicil-kontrol" class="no-print">{{ csrf_field(csrf) }}<button class="btn btn-sm" type="submit" title="Seçili YZ sağlayıcısıyla">Yeniden kontrol et</button></form>{% endif %}</div>
@@ -91,19 +108,24 @@
         <button class="btn" type="submit"><svg class="icon"><use href="#i-upload"/></svg>{{ 'Yeni sürüm yükle' if sicil_doc else 'Sicil fişini yükle ve kontrol et' }}</button>
       </form>
     </div>
+    </div>
     {% endif %}
 
     {# ---------------- Ön kontrol ---------------- #}
+    <div class="tab-panel" id="bolum-kontrol" role="tabpanel" aria-labelledby="sekme-kontrol">
     <div class="card">
       <div class="card-head"><h2>Ön kontrol raporu</h2>
         <form method="post" action="/komisyon/basvurular/{{ app.id }}/yeniden-kontrol" class="no-print">{{ csrf_field(csrf) }}<button class="btn btn-sm" type="submit" title="Seçili YZ sağlayıcısıyla">Yeniden çalıştır</button></form></div>
       {{ report(app.ai_report, show_extracted=True) }}
     </div>
+    </div>
 
     {% if form_doc %}
+    <div class="tab-panel" id="bolum-form" role="tabpanel" aria-labelledby="sekme-form">
     <div class="card">
       <div class="card-head"><h2>Başvuru formu</h2><a class="btn btn-sm" href="/dosya/{{ form_doc.id }}" target="_blank" rel="noopener">Yeni sekmede aç</a></div>
-      <iframe class="viewer" src="/dosya/{{ form_doc.id }}" title="Başvuru formu"></iframe>
+      <iframe class="viewer" src="/dosya/{{ form_doc.id }}" title="Başvuru formu" loading="lazy"></iframe>
+    </div>
     </div>
     {% endif %}
   </div>

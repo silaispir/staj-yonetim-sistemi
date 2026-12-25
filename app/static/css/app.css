@@ -590,3 +590,67 @@ footer.site a { color: var(--text-2); }
   body { background: #fff; color: #000; }
   .card { box-shadow: none; border-color: #ccc; }
 }
+
+/* --- Sekmeler (komisyon başvuru ayrıntısı) ------------------------------------------- */
+.tabs { display: flex; gap: 2px; padding: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: .9rem; font-weight: 550; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line-2), 0 1px 2px rgba(0, 0, 0, .16); }
+.tab-n { font-family: var(--mono); font-size: .74rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tabs button[aria-selected="true"] .tab-n { color: var(--lime-text); }
+.tab-panel > .card + .card { margin-top: 16px; }
+
+/* --- Mühür: komisyon kararının işareti. Sitenin konusu imza ve kaşe; karar da kaşe gibi basılır --- */
+.head-marks { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.stamp { --ink: var(--lime-text); --rot: -4deg; display: inline-grid; justify-items: center; padding: 7px 14px 6px; color: var(--ink); border: 2px solid currentColor; border-radius: 9px; outline: 1px solid currentColor; outline-offset: 2px; font-family: var(--mono); text-transform: uppercase; line-height: 1.3; white-space: nowrap; user-select: none; transform: rotate(var(--rot)); opacity: .9;
+  -webkit-mask-image: radial-gradient(120% 90% at 22% 30%, #000 55%, rgba(0, 0, 0, .7)); mask-image: radial-gradient(120% 90% at 22% 30%, #000 55%, rgba(0, 0, 0, .7));
+  animation: stamp-in .5s var(--ease) .2s both; }
+.stamp .s-org, .stamp .s-date { font-size: .64rem; letter-spacing: .14em; }
+.stamp .s-main { font-size: .88rem; font-weight: 700; letter-spacing: .08em; }
+.stamp-no { --ink: var(--red); --rot: 3deg; }
+@keyframes stamp-in { from { transform: rotate(var(--rot)) scale(1.9); opacity: 0; } 60% { transform: rotate(var(--rot)) scale(.96); opacity: 1; } to { transform: rotate(var(--rot)) scale(1); opacity: .9; } }
+.scan .inner { position: relative; }
+.scan-stamp { --rot: -7deg; position: absolute; right: 26px; bottom: 86px; background: var(--surface); animation: none; opacity: 0; pointer-events: none; }
+.scan.done .scan-stamp { animation: stamp-in .5s var(--ease) .25s both; }
+
+/* --- Giriş sayfası ---------------------------------------------------------------------- */
+.auth { max-width: 920px; margin: clamp(0px, 7vh, 72px) auto 0; display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 56px; align-items: center; }
+.auth-side h2 { font-size: 1.5rem; letter-spacing: -.025em; }
+.auth-side p { color: var(--text-2); max-width: 46ch; }
+.roles { margin: 20px 0 0; }
+.roles dt { font-weight: 600; padding-top: 14px; border-top: 1px solid var(--line); }
+.roles dd { margin: 2px 0 14px; color: var(--muted); max-width: 48ch; }
+
+/* --- Öğrenci başvuru kartları ------------------------------------------------------------- */
+.app-card .ac-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.app-card h2 { margin: 2px 0; font-size: 1.3rem; }
+.app-card h2 a { color: inherit; }
+.app-card .ac-top p { margin: 0; }
+.j-mini { display: grid; grid-template-columns: minmax(0, 280px) auto; justify-content: start; align-items: center; gap: 14px; margin: 18px 0 12px; }
+.j-mini .ticks { height: 16px; }
+.j-mini .ticks i { max-width: none; }
+.next-step { margin: 0 0 16px; padding: 11px 13px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); font-size: .92rem; color: var(--text-2); }
+.next-step.mine { background: var(--lime-soft); border-color: var(--lime-line); color: var(--text); }
+.next-step .tag { margin-right: 6px; }
+.links { list-style: none; margin: 0; padding: 0; }
+.links li { padding: 11px 0; border-top: 1px solid var(--line); }
+.links li:first-child { border-top: 0; padding-top: 0; }
+.links li:last-child { padding-bottom: 0; }
+.links small { display: block; }
+
+@media (max-width: 1000px) {
+  /* Tek sütunda içerik (sekme çubuğu gibi kaydırılabilir öğeler) sütunu ekrandan geniş yapmasın */
+  .split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 820px) {
+  .tabs button { padding: 0 12px; }
+  .tab-n { display: none; }
+  .auth { grid-template-columns: 1fr; gap: 28px; margin-top: 0; }
+  .j-mini { grid-template-columns: 1fr; gap: 6px; }
+}
+@media print {
+  .tab-panel[hidden] { display: block !important; }
+  .tab-panel + .tab-panel { margin-top: 16px; }
+  .stamp { animation: none; }
+}
