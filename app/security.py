@@ -112,4 +112,6 @@ def audit(db: Session, request: Request | None, user: User | None, action: str, 
 
 
 def flash(request: Request, message: str, kind: str = "info") -> None:
-    request.session.setdefault("flash", []).append({"m": message, "k": kind})
+    # Liste yerinde değiştirilmez, anahtar yeniden atanır: yeni Starlette sürümleri oturumu yalnızca
+    # anahtar atandığında kaydeder; yerinde eklenen ikinci bildirim kaybolurdu.
+    request.session["flash"] = [*request.session.get("flash", []), {"m": message, "k": kind}]
