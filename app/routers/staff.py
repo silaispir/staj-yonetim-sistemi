@@ -4,11 +4,14 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app import seed
+from app.config import get_settings
+from app.database import get_db, startup_lock
 from app.models import AppStatus, Application, AuditLog, Batch, DocKind, KnowledgeItem, Question, QuestionStatus, User
-from app.security import audit, flash, require_staff, verify_csrf
+from app.security import audit, flash, require_staff, start_session, verify_csrf
 from app.services import chatbot, export, settings_store, workflow
 from app.services.ai import PROVIDERS, get_provider
 from app.services.storage import ALLOWED, UploadError
@@ -97,7 +100,12 @@ async def send_batch(request: Request, user: User = Depends(require_staff), db: 
     apps = [a for a in (db.get(Application, i) for i in ids) if a]
     try:
         batch = workflow.send_to_staj_burosu(db, apps, user)
-        flash(request, f"{len(apps)} öğrencinin bilgileri tek Excel dosyasıyla {batch.recipient} adresine gönderildi.", "success")
+        if batch.delivery == "smtp":
+            flash(request, f"{len(apps)} öğrencinin bilgileri tek Excel dosyasıyla {batch.recipient} adresine gönderildi.", "success")
+        else:
+            flash(request, f"{len(apps)} öğrencinin listesi hazırlandı, ancak e-posta sunucusu ayarlı olmadığı için "
+                           f"{batch.recipient} adresine posta gönderilmedi. Excel dosyasını Gönderimler sayfasından indirip "
+                           "kendiniz iletebilirsiniz.", "warning")
     except workflow.WorkflowError as exc:
         flash(request, str(exc), "error")
     return redirect("/komisyon/basvurular?durum=onaylandi")
@@ -260,7 +268,31 @@ def knowledge_toggle(item_id: int, request: Request, user: User = Depends(requir
 def settings_page(request: Request, user: User = Depends(require_staff), db: Session = Depends(get_db)):
     values = {k: settings_store.get(db, k) for k in
               ("staj_burosu_email", "danisman_webhook_url", "komisyon_adi", "ai_provider")}
-    return render(request, "admin/settings.html", user=user, values=values, providers=PROVIDERS)
+    return render(request, "admin/settings.html", user=user, values=values, providers=PROVIDERS,
+                  demo=seed.demo_install(db), mail_on=bool(get_settings().smtp_host))
+
+
+@router.post("/demo-sifirla", dependencies=[Depends(verify_csrf)])
+def demo_reset(request: Request, onay: str = Form(""), user: User = Depends(require_staff), db: Session = Depends(get_db)):
+    """Tanıtım kurulumunu ilk hâline döndürür. Gerçek kayıt tutan kurulumda kapalıdır."""
+    if not seed.demo_install(db):
+        raise HTTPException(404, "Bu kurulumda demo verisi yok")
+    if onay.strip().upper() != "SIFIRLA":
+        flash(request, "Sıfırlamak için kutuya SIFIRLA yazın.", "error")
+        return redirect("/komisyon/ayarlar")
+    try:
+        with startup_lock():
+            seed.reset_demo(db)
+    except OperationalError:  # tablolar o anda başka bir istekçe kullanılıyor (kilit süresi doldu)
+        db.rollback()
+        flash(request, "Sistem şu an meşgul olduğu için sıfırlanamadı; hiçbir kayıt silinmedi. Birkaç saniye sonra yeniden deneyin.", "error")
+        return redirect("/komisyon/ayarlar")
+    staff = db.scalar(select(User).where(User.email == seed.STAFF_EMAIL))
+    start_session(request, staff)  # eski kullanıcı kaydı silindi; oturum yeni kayda bağlanır
+    audit(db, request, staff, "demo_sifirlandi", "Tüm kayıtlar silindi, demo verisi yeniden kuruldu")
+    db.commit()
+    flash(request, "Demo verisi ilk hâline döndürüldü.", "success")
+    return redirect("/komisyon")
 
 
 @router.post("/ayarlar", dependencies=[Depends(verify_csrf)])
@@ -282,7 +314,7 @@ def settings_save(request: Request, staj_burosu_email: str = Form(...), danisman
 @router.get("/gonderimler")
 def batches(request: Request, user: User = Depends(require_staff), db: Session = Depends(get_db)):
     items = db.scalars(select(Batch).order_by(Batch.id.desc())).all()
-    return render(request, "admin/batches.html", user=user, items=items)
+    return render(request, "admin/batches.html", user=user, items=items, mail_on=bool(get_settings().smtp_host))
 
 
 XLSX_MIME = ALLOWED["xlsx"][1]

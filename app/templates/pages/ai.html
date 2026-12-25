@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Yapay zekâ nasıl çalışıyor?{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Yapay zekâ bu sistemde ne yapıyor?</h1>
+    <p>Belgeleri okur, eksikleri işaretler, staj sorularını yanıtlar. Karar vermez: her başvurunun onayı staj komisyonundadır.</p></div>
+</div>
+
+<div class="split">
+  <div class="stack">
+    <div class="card highlight">
+      <h2>Şu an etkin: {{ ai_provider_label }}</h2>
+      {% if ai_provider == 'rule' %}
+      <p>Bu kurulumda bir dil modeli çalışmıyor. Belgeler ve sorular, uygulamanın içindeki kurallarla ve metin aramasıyla işleniyor; hiçbir veri başka bir sunucuya gitmiyor. Dil modeli isteyen bir kurum aşağıdaki iki seçenekten birini komisyon ayarlarından açabilir.</p>
+      {% elif ai_provider == 'ollama' %}
+      <p>Kurumun kendi sunucusunda çalışan bir dil modeli kullanılıyor. Belgeler ve sorular kurum dışına çıkmıyor.</p>
+      {% else %}
+      <p>Bulutta çalışan bir dil modeli kullanılıyor. Veri yurt dışına aktarıldığı için bu seçenek yalnızca sahte verilerle deneme amacıyla açılmalıdır.</p>
+      {% endif %}
+    </div>
+
+    <div class="card table-wrap">
+      <h2>Üç çalışma biçimi</h2>
+      <table class="compare">
+        <thead><tr><th></th><th>Kural tabanlı</th><th>Yerel dil modeli (Ollama)</th><th>Claude API</th></tr></thead>
+        <tbody>
+          <tr><th>Nerede çalışır</th><td>Uygulamanın içinde</td><td>Kurumun kendi sunucusunda</td><td>Anthropic'in bulutunda</td></tr>
+          <tr><th>Veri kurum dışına çıkar mı</th><td>Hayır</td><td>Hayır</td><td>Evet, yurt dışına</td></tr>
+          <tr><th>Bilgisayarda doldurulmuş PDF</th><td>Alanları, imza ve kaşe yerlerini okur</td><td>Aynı kurallar</td><td>Aynı kurallar</td></tr>
+          <tr><th>Taranmış ya da fotoğrafı çekilmiş belge</th><td>Okuyamaz; maddeleri komisyona bırakır</td><td>Görsel model tanımlıysa okur</td><td>Okur</td></tr>
+          <tr><th>Asistanın yanıtı</th><td>Yönergeden ilgili cümleleri seçer</td><td>Bulunan kaynaklardan kendi cümlesiyle yazar</td><td>Bulunan kaynaklardan kendi cümlesiyle yazar</td></tr>
+          <tr><th>Staj defteri özeti</th><td>Defterden öne çıkan cümleleri seçer</td><td>Özeti kendi yazar</td><td>Özeti kendi yazar</td></tr>
+          <tr><th>Maliyet</th><td>Yok</td><td>Sunucu ve ekran kartı</td><td>Kullanım başına ücret</td></tr>
+          <tr><th>Ne zaman</th><td>Varsayılan</td><td>Kurum sunucusu varsa</td><td>Yalnızca sahte veriyle deneme</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Yapay zekâ algılar, kararı kod verir</h2>
+      <ul class="plain">
+        <li><strong>Okumak ile karar vermek ayrıdır.</strong> Belgeden firma adını ya da tarihi okumak algılamadır. "İş günü sayısı tutuyor mu", "başvuru zamanında yapılmış mı" gibi kararları kodda yazılı kurallar verir. Hangi seçenek açık olursa olsun başvuru formundaki {{ n_form }} ve sicil fişindeki {{ n_sheet }} kontrol aynıdır.</li>
+        <li><strong>Tarihler modele sorulmaz.</strong> İş günü ve bitiş tarihi, akademik takvim ile resmî tatillerden hesaplanır.</li>
+        <li><strong>Asistan uydurmaz.</strong> Yanıtı kaynaklarda bulamadığı soruyu komisyona iletir. Komisyonun verdiği yanıt bilgi tabanına eklenir; aynı soru yeniden sorulduğunda asistan o yanıtı kullanır.</li>
+        <li><strong>Model çalışmazsa süreç durmaz.</strong> Dil modeli hata verirse sistem kural tabanlı kontrole döner.</li>
+      </ul>
+    </div>
+  </div>
+
+  <aside class="stack">
+    <div class="card">
+      <h3>Neden varsayılan kural tabanlı?</h3>
+      <ul class="plain">
+        <li><strong>Kişisel veri.</strong> Başvuru formunda T.C. kimlik numarası var; belgelerin kurum dışına çıkmaması gerekir.</li>
+        <li><strong>Maliyet.</strong> Sunucu, ekran kartı ya da abonelik gerektirmez.</li>
+        <li><strong>Açıklanabilirlik.</strong> Aynı belge her seferinde aynı sonucu verir; neyin neden eksik sayıldığı madde madde görülür.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>İnsan denetimi</h3>
+      <ul class="plain">
+        <li>Ön kontrol yalnızca eksiği bildirir; onay ve ret komisyonundur.</li>
+        <li>Öğrenci tespitin hatalı olduğunu düşünürse itiraz eder, başvuru komisyona gider.</li>
+        <li>Asistanın otomatik verdiği yanıtları komisyon doğrular ya da düzeltir.</li>
+        <li>Her karar denetim kaydına yazılır.</li>
+      </ul>
+      <p class="muted"><a href="/kvkk">KVKK aydınlatma metni</a></p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

@@ -77,6 +77,11 @@
 {% endif %}
 {%- endmacro %}
 
+{# Asistanın yüzü: konuşma balonu biçiminde bir baş, iki göz, gülümseme. Durumu (düşünüyor) CSS belirler. #}
+{% macro bot(cls='') -%}
+<svg class="bot {{ cls }}" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path class="b-body" d="M12 4h16a9 9 0 0 1 9 9v10a9 9 0 0 1-9 9H17l-7 6v-6.2A9 9 0 0 1 3 23V13a9 9 0 0 1 9-9z"/><rect class="b-eye" x="12.2" y="12.6" width="4.6" height="8.4" rx="2.3"/><rect class="b-eye" x="23.2" y="12.6" width="4.6" height="8.4" rx="2.3"/><path class="b-mouth" d="M15.6 24.8q4.4 2.9 8.8 0"/></svg>
+{%- endmacro %}
+
 {% macro journey(app, title='Staj sürecim', open=True) -%}
 {% set j = JMAP.get(app.status.value) %}
 {% if j %}
@@ -115,6 +120,9 @@
       <span class="l-meta">{{ r.created_at|trdate }} · {{ r.provider }}{% if r.is_scanned %} · taranmış belge{% endif %}</span>
     </div>
   </div>
+  {% if r.is_scanned %}
+    <div class="alert alert-warning"><strong>Taranmış belge.</strong> Bu PDF'te metin yok (kâğıdın taraması ya da fotoğrafı). Otomatik okunamayan maddeler eksik sayılmadı; komisyon elle kontrol edecek.</div>
+  {% endif %}
   {% if r.ai_notes %}
     <div class="alert alert-info"><strong>Yapay zekâ gözlemleri:</strong><ul>{% for n in r.ai_notes %}<li>{{ n }}</li>{% endfor %}</ul></div>
   {% endif %}

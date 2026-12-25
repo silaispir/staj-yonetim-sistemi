@@ -438,15 +438,6 @@ meter { width: 100%; height: 10px; }
 .fsteps .labels span.ok { color: var(--lime-text); }
 
 /* --- Sohbet asistanı -------------------------------------------------------------- */
-.chat-fab { position: fixed; right: 22px; bottom: 22px; z-index: 50; width: 56px; height: 56px; border-radius: 18px; border: 0; background: var(--lime); color: var(--lime-ink); cursor: pointer; display: grid; place-items: center;
-  box-shadow: 0 0 0 5px var(--lime-soft), 0 14px 34px -10px rgba(128, 205, 0, .6); transition: transform .35s var(--spring), border-radius .35s var(--ease), box-shadow .3s; }
-.chat-fab:hover { transform: translateY(-2px) scale(1.04); }
-.chat-fab:active { transform: scale(.95); }
-.chat-fab svg { grid-area: 1 / 1; transition: transform .4s var(--spring), opacity .2s; }
-.chat-fab .i-close { opacity: 0; transform: rotate(-90deg) scale(.6); }
-.chat-fab.open { border-radius: 50%; }
-.chat-fab.open .i-open { opacity: 0; transform: rotate(90deg) scale(.6); }
-.chat-fab.open .i-close { opacity: 1; transform: none; }
 
 .chat-panel { position: fixed; right: 22px; bottom: 92px; z-index: 50; width: 410px; max-width: calc(100vw - 28px); height: 620px; max-height: calc(100vh - 116px); display: flex; flex-direction: column; overflow: hidden;
   background: var(--surface); border: 1px solid var(--line-2); border-radius: 24px; box-shadow: var(--shadow-lg);
@@ -461,17 +452,11 @@ meter { width: 100%; height: 10px; }
 .chat-head .acts { margin-left: auto; display: flex; gap: 2px; }
 .chat-head .icon-btn { width: 32px; height: 32px; border-radius: 9px; }
 .chat-head .icon-btn svg { width: 16px; height: 16px; }
-.orb { position: relative; width: 34px; height: 34px; border-radius: 50%; flex: none; background: conic-gradient(from 0deg, var(--lime), #d9ff8a, #3f8a00, var(--lime)); animation: spin 6s linear infinite; }
-.orb::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2c2c2c, #0b0b0b 70%); }
-[data-theme="light"] .orb::after { background: radial-gradient(circle at 35% 30%, #fff, #e9e9ec 70%); }
-.orb.lg { width: 58px; height: 58px; }
-.orb.lg::after { inset: 4px; }
-.chat-panel.busy .orb { animation-duration: 1s; }
 
 .chat-body { flex: 1; overflow-y: auto; padding: 18px 16px 8px; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; overscroll-behavior: contain; }
-.chat-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 6px 4px; animation: rise .6s var(--ease) both; }
-.chat-welcome h3 { font-size: 1.15rem; margin: 14px 0 6px; letter-spacing: -.02em; }
-.chat-welcome p { color: var(--muted); font-size: .86rem; margin: 0 0 16px; max-width: 34ch; }
+.chat-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 6px 4px; animation: rise .6s var(--ease) both; }
+.chat-welcome h3 { font-size: 1.15rem; margin: 10px 0 6px; letter-spacing: -.02em; }
+.chat-welcome p { color: var(--muted); font-size: .86rem; margin: 0 0 14px; max-width: 38ch; }
 .suggest { display: grid; gap: 8px; width: 100%; }
 .suggest button { display: grid; grid-template-columns: 30px 1fr 14px; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; font-size: .86rem; cursor: pointer;
   transition: border-color .2s, background .2s, transform .2s var(--ease); animation: row-in .5s var(--ease) both; animation-delay: calc(150ms + var(--i, 0) * 60ms); }
@@ -657,4 +642,50 @@ footer.site a { color: var(--text-2); }
   .tab-panel[hidden] { display: block !important; }
   .tab-panel + .tab-panel { margin-top: 16px; }
   .stamp { animation: none; }
+}
+
+/* --- Asistanın yüzü ve düğmesi --------------------------------------------------------- */
+.bot { --b-body: var(--lime); --b-face: var(--lime-ink); width: 34px; height: 34px; flex: none; overflow: visible; }
+.bot .b-body { fill: var(--b-body); }
+.bot .b-eye { fill: var(--b-face); transform-box: fill-box; transform-origin: center; animation: bot-blink 5.2s infinite; }
+.bot .b-mouth { fill: none; stroke: var(--b-face); stroke-width: 2; stroke-linecap: round; }
+.bot.lg { width: 56px; height: 56px; animation: pop .5s var(--spring) both; }
+.chat-panel.busy .bot .b-eye { animation: bot-think .9s ease-in-out infinite; }
+@keyframes bot-blink { 0%, 93%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(.12); } }
+@keyframes bot-think { 0%, 100% { transform: translateX(-1.6px) scaleY(.72); } 50% { transform: translateX(1.6px) scaleY(.72); } }
+
+.chat-fab { position: fixed; right: 22px; bottom: 22px; z-index: 50; height: 56px; min-width: 56px; padding: 0; border-radius: 28px; border: 0; background: var(--lime); color: var(--lime-ink); font: inherit; cursor: pointer; display: grid; place-items: center;
+  box-shadow: 0 0 0 5px var(--lime-soft), 0 14px 34px -10px rgba(128, 205, 0, .6); transition: transform .35s var(--spring), box-shadow .3s; }
+.chat-fab:hover { transform: translateY(-2px) scale(1.03); }
+.chat-fab:active { transform: scale(.96); }
+.chat-fab > * { grid-area: 1 / 1; transition: transform .4s var(--spring), opacity .2s; }
+.chat-fab .fab-in { display: flex; align-items: center; gap: 9px; padding: 0 20px 0 11px; }
+.chat-fab .bot { --b-body: var(--lime-ink); --b-face: var(--lime); }
+.fab-label { font-weight: 650; font-size: .95rem; letter-spacing: -.01em; white-space: nowrap; }
+.chat-fab .i-close { opacity: 0; transform: rotate(-90deg) scale(.6); }
+.chat-fab.open .fab-in { padding: 0; opacity: 0; transform: scale(.6); }
+.chat-fab.open .fab-label { display: none; }
+.chat-fab.open .i-close { opacity: 1; transform: none; }
+
+/* Genişlik açıkça verilir: yoksa ızgara içeriğin en dar hâline büzülür ve yanıt harf harf alt alta dizilir */
+.msg.bot { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 8px; width: 94%; max-width: 94%; }
+.msg.bot > .bot { grid-row: 1; align-self: end; width: 26px; height: 26px; margin-bottom: 1px; }
+.msg.bot > .bubble { grid-column: 2; justify-self: start; }
+.msg.bot > .meta { grid-column: 2; }
+
+/* --- Karşılaştırma tablosu, düz liste, tehlikeli işlem ------------------------------------ */
+.compare th, .compare td { vertical-align: top; }
+.compare tbody th { font-weight: 550; color: var(--text-2); min-width: 150px; }
+.plain { list-style: none; margin: 0; padding: 0; }
+.plain li { padding: 10px 0; border-top: 1px solid var(--line); }
+.plain li:first-child { border-top: 0; padding-top: 0; }
+.plain li:last-child { padding-bottom: 0; }
+.danger-zone { margin-top: 22px; border-color: var(--red-line); max-width: 760px; }
+.danger-zone .row { align-items: flex-end; }
+.danger-zone .field { margin: 0; flex: 1; min-width: 220px; }
+footer.site a[href="/yapay-zeka"] { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .chat-fab .fab-in { padding: 0; }
+  .fab-label { display: none; }
 }

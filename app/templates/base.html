@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% from "partials/macros.html" import bot %}
 <html lang="tr" data-theme="dark">
 <head>
   <meta charset="utf-8">
@@ -113,16 +114,17 @@
 </main>
 
 <footer class="site">
-  {{ app_name }} · <a href="/kvkk">KVKK Aydınlatma Metni</a> · <a href="/api/docs">API</a> · Yapay zekâ: {{ ai_provider_label }}
+  {{ app_name }} · <a href="/kvkk">KVKK Aydınlatma Metni</a> · <a href="/api/docs">API</a> · <a href="/yapay-zeka">Yapay zekâ: {{ ai_provider_label }}</a>
 </footer>
 
 <button class="chat-fab no-print" type="button" data-chat-toggle aria-label="Staj asistanını aç" aria-controls="chat-panel" aria-expanded="false" title="Staj asistanı">
-  <svg class="icon icon-lg i-open"><use href="#i-sparkle"/></svg><svg class="icon icon-lg i-close"><use href="#i-x"/></svg>
+  <span class="fab-in">{{ bot() }}<span class="fab-label">Asistana sor</span></span><svg class="icon icon-lg i-close"><use href="#i-x"/></svg>
 </button>
+<template id="bot-tpl">{{ bot() }}</template>
 <section class="chat-panel" id="chat-panel" aria-label="Staj soru-cevap asistanı" data-user="{{ 1 if user and not user.is_staff else 0 }}" data-owner="{{ user.id if user else 'misafir' }}" inert>
   <div class="chat-head">
-    <span class="orb" aria-hidden="true"></span>
-    <div><strong>Staj Asistanı</strong><small>Yönerge ve komisyon cevaplarına dayanır</small></div>
+    {{ bot() }}
+    <div><strong>Staj Asistanı</strong><small>Otomatik asistan, yönergeye göre yanıtlar</small></div>
     <div class="acts">
       <button class="icon-btn" type="button" data-chat-reset title="Yeni sohbet" aria-label="Yeni sohbet"><svg class="icon"><use href="#i-refresh"/></svg></button>
       <button class="icon-btn act-wide" type="button" data-chat-wide title="Genişlet" aria-label="Paneli genişlet"><svg class="icon"><use href="#i-expand"/></svg></button>
@@ -131,9 +133,9 @@
   </div>
   <div class="chat-body" id="chat-body" aria-live="polite">
     <div class="chat-welcome" id="chat-welcome">
-      <span class="orb lg" aria-hidden="true"></span>
-      <h3>Staj hakkında ne öğrenmek istersiniz?</h3>
-      <p>Belgeler, tarihler ve iş günü hesabı hakkında soru sorabilirsiniz. Yanıtını bilmediğim soruları komisyona iletirim.</p>
+      {{ bot('lg') }}
+      <h3>Merhaba{% if user and not user.is_staff %} {{ user.full_name.split()[0] }}{% endif %}, ben Staj Asistanı</h3>
+      <p>Staj yönergesine, belgelere ve komisyonun verdiği yanıtlara bakarak cevap veririm. İnsan değilim; emin olmadığım soruyu komisyona iletirim.</p>
       <div class="suggest" id="chat-suggest">
         <button type="button" data-q="Ne zaman staj yapabilirim?"><span class="s-ic"><svg class="icon"><use href="#i-calendar"/></svg></span><span>Ne zaman staj yapabilirim?</span><svg class="icon s-ar"><use href="#i-arrow-right"/></svg></button>
         <button type="button" data-q="5 Temmuz'da başlarsam 20 iş günü ne zaman biter?"><span class="s-ic"><svg class="icon"><use href="#i-cpu"/></svg></span><span>5 Temmuz'da başlarsam 20 iş günü ne zaman biter?</span><svg class="icon s-ar"><use href="#i-arrow-right"/></svg></button>

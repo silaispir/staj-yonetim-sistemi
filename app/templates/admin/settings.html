@@ -10,6 +10,7 @@
     <div class="field"><label for="ka">Komisyon adı (e-posta imzası)</label><input id="ka" type="text" name="komisyon_adi" value="{{ values.komisyon_adi }}" required></div>
     <div class="field"><label for="sb">Staj bürosu e-posta adresi</label><input id="sb" type="email" name="staj_burosu_email" value="{{ values.staj_burosu_email }}" required>
       <div class="hint">Toplu sigorta listesi bu adrese tek e-posta ve tek Excel olarak gider.</div></div>
+    {% if not mail_on %}<div class="alert alert-warning"><strong>E-posta sunucusu ayarlı değil.</strong> Bu kurulumda posta gerçekten gönderilmez; liste yalnızca hazırlanır ve Gönderimler sayfasından indirilebilir. Göndermek için sunucuda <code>SMTP_HOST</code>, <code>SMTP_USER</code> ve <code>SMTP_PASSWORD</code> tanımlanmalıdır.</div>{% endif %}
     <div class="field"><label for="wh">Danışman listesi web kancası (isteğe bağlı)</label><input id="wh" type="url" name="danisman_webhook_url" value="{{ values.danisman_webhook_url }}" placeholder="https://…">
       <div class="hint">"Aktar" dendiğinde satırlar JSON olarak bu adrese POST edilir (ör. Google Apps Script / Power Automate ile çevrim içi Excel'e yazma). Boşsa yalnızca sistemdeki Excel güncellenir.</div></div>
   </div>
@@ -23,4 +24,15 @@
   </div>
   <div><button class="btn btn-primary" type="submit">Kaydet</button></div>
 </form>
+{% if demo %}
+<form method="post" action="/komisyon/demo-sifirla" class="card danger-zone">
+  {{ csrf_field(csrf) }}
+  <h2>Demo verisini sıfırla</h2>
+  <p>Bütün başvurular, belgeler, sorular, bildirimler ve bu sayfadaki ayarlar silinir; sistem ilk açıldığı günkü demo verisiyle yeniden kurulur. Geri alınamaz. Sunumdan önce temiz bir başlangıç için kullanın.</p>
+  <div class="row">
+    <div class="field"><label for="onay">Onaylamak için SIFIRLA yazın</label><input id="onay" type="text" name="onay" autocomplete="off" required></div>
+    <button class="btn btn-danger" type="submit">Demo verisini sıfırla</button>
+  </div>
+</form>
+{% endif %}
 {% endblock %}

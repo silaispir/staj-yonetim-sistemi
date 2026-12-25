@@ -253,6 +253,8 @@
     const body = $("#chat-body"), form = $("#chat-form"), input = $("#chat-input");
     const send = $(".send", form), counter = $("#chat-count"), welcome = $("#chat-welcome");
     const loggedIn = panel.dataset.user === "1";
+    const botTpl = $("#bot-tpl");
+    const face = () => botTpl.content.firstElementChild.cloneNode(true);  // asistanın yüzü: her yanıtın yanında
     // Geçmiş yalnızca bu sekmede ve yalnızca aynı kullanıcı için tutulur; çıkışta silinir (KVKK, ortak bilgisayar)
     const PREFIX = "staj-sohbet-v1:";
     const KEY = PREFIX + (panel.dataset.owner || "misafir");
@@ -277,7 +279,8 @@
       panel.inert = !open;
       fab.setAttribute("aria-expanded", open);
       fab.setAttribute("aria-label", open ? "Staj asistanını kapat" : "Staj asistanını aç");
-      if (open) { setTimeout(() => input.focus(), 120); body.scrollTop = body.scrollHeight; } else if (panel.contains(document.activeElement)) fab.focus();
+      // Sohbet varsa son mesaja, yoksa karşılama ekranının başına (asistanın yüzü görünsün)
+      if (open) { setTimeout(() => input.focus(), 120); body.scrollTop = welcome.hidden ? body.scrollHeight : 0; } else if (panel.contains(document.activeElement)) fab.focus();
     }
     $$("[data-chat-toggle]").forEach((b) => b.addEventListener("click", () => setOpen(!panel.classList.contains("open"))));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.classList.contains("open")) setOpen(false); });
@@ -312,7 +315,7 @@
       wrap.className = `msg ${role === "me" ? "me" : "bot"} ${CLS[status] || ""}`;
       const b = document.createElement("div");
       b.className = "bubble";
-      if (role === "me") b.textContent = text; else fill(b, text);
+      if (role === "me") b.textContent = text; else { fill(b, text); wrap.appendChild(face()); }
       wrap.appendChild(b);
       if (role !== "me") {
         const meta = document.createElement("div");
@@ -345,6 +348,7 @@
       const t = document.createElement("div");
       t.className = "msg bot typing"; t.setAttribute("aria-label", "Yanıt hazırlanıyor");
       t.innerHTML = '<div class="bubble"><i></i><i></i><i></i></div>';
+      t.prepend(face());
       body.appendChild(t); body.scrollTop = body.scrollHeight;
       return t;
     }

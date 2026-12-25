@@ -14,6 +14,7 @@ from app.security import current_user, require_user
 from app.services.calendar import fmt, get_calendar
 from app.services.content import COMMON_MISTAKES, DOCUMENTS, PROCESS_STEPS, RESPONSIBILITIES, SICIL_NOTE
 from app.services.document_checks import CHECKS
+from app.services.record_sheet import CHECKS as RECORD_CHECKS
 from app.web import render
 
 router = APIRouter()
@@ -68,6 +69,11 @@ def calendar_page(request: Request, start: str | None = None, workdays: int | No
             result = {"error": "Geçerli bir tarih girin."}
     return render(request, "pages/calendar.html", user=user, cal=cal, fmt=fmt, result=result,
                   form={"start": start or "", "workdays": workdays or s.min_internship_workdays, "saturday": bool(saturday)})
+
+
+@router.get("/yapay-zeka")
+def ai_page(request: Request, user: User | None = Depends(current_user)):
+    return render(request, "pages/ai.html", user=user, n_form=len(CHECKS), n_sheet=len(RECORD_CHECKS))
 
 
 @router.get("/kvkk")

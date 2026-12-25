@@ -6,12 +6,15 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app.models import AppStatus, Application, DocKind, Question, QuestionStatus, Role, StatusEvent, User, utcnow
+from app.config import get_settings
+from app.database import Base
+from app.models import (AppStatus, Application, Batch, DocKind, Document, Question, QuestionStatus, Role, StatusEvent,
+                        User, utcnow)
 from app.security import hash_password
-from app.services import knowledge, record_sheet, sample_docs as sd
+from app.services import export, knowledge, record_sheet, sample_docs as sd, storage
 from app.services.ai.rule_provider import RuleProvider
 from app.services.calendar import get_calendar
 from app.services.logbook import summarize_logbook
@@ -125,3 +128,32 @@ def seed_demo(db: Session) -> bool:
 def seed_minimal(db: Session) -> None:
     knowledge.seed_knowledge(db)
 
+
+def demo_install(db: Session) -> bool:
+    """Bu kurulum demo verisiyle mi çalışıyor?
+
+    Sıfırlama yalnızca burada açıktır. Gerçek kayıt tutan bir kurulumda (SEED_DEMO_DATA=false ya da demo
+    komisyon hesabı yok) sıfırlama düğmesi görünmez ve isteği reddedilir."""
+    return bool(get_settings().seed_demo_data) and db.scalar(select(User.id).where(User.email == STAFF_EMAIL)) is not None
+
+
+def reset_demo(db: Session) -> None:
+    """Bütün kayıtları ve yüklenen dosyaları siler, demo verisini baştan kurar (sunum öncesi temiz başlangıç)."""
+    files = [*db.scalars(select(Document.stored_name)), *db.scalars(select(Batch.excel_stored_name))]
+    tables = Base.metadata.sorted_tables
+    db.expunge_all()
+    if db.get_bind().dialect.name == "postgresql":
+        # Numaralar da baştan başlasın: demo başvuruları her sıfırlamada aynı numarayı alır
+        names = ", ".join(f'"{t.name}"' for t in tables)
+        # Başka bir istek tabloları kullanıyorsa sonsuza dek beklenmez; hata verilir ve hiçbir şey silinmez
+        db.execute(text("SET LOCAL lock_timeout = '8s'"))
+        db.execute(text(f"TRUNCATE TABLE {names} RESTART IDENTITY CASCADE"))
+    else:
+        for t in reversed(tables):
+            db.execute(t.delete())
+    db.commit()
+    if get_settings().storage_backend != "db":  # veritabanında tutulan dosyalar tabloyla birlikte silindi
+        for name in files:
+            storage.delete(name)
+        export.advisor_list_path().unlink(missing_ok=True)
+    seed_demo(db)

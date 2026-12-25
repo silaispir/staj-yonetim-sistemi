@@ -27,8 +27,9 @@ Proje, staj komisyonunun ders kaydında anlattığı gereksinimlerden çıkarıl
 | **Danışman listesi** | Onaylanan stajlar ortak Excel'e "Aktar"ılır; öğrenciye *"Staj süreciniz staj komisyonu tarafından tamamlanmıştır. Danışmanınızın not girişi beklenmektedir"* bildirimi gider. |
 | **Staj asistanı (chatbot)** | Sağ alttaki asistan yalnızca staj sorularını yönerge + onaylı SSS'den yanıtlar; tarih sorularını **akademik takvim ve resmî tatillerden hesaplar**; konu dışı soruları reddeder; bilemediğini uydurmaz, komisyona iletir. Komisyon cevaplayınca öğrenciye *"Sorunuz cevaplanmıştır"*, YZ cevabını doğrulayınca *"Size verilen yanıt doğrudur"* bildirimi gider. Benzer bekleyen sorular tek seferde cevaplanır. |
 | **Bildirim tercihleri** | Web (her zaman), e-posta, Telegram — öğrenci seçer. PWA olarak telefona kurulabilir. |
-| **Bilgi sayfaları** | Süreç adımları, belgeler ve boş formlar, takvim & iş günü hesaplayıcı, yönerge & SSS, KVKK aydınlatma metni. |
+| **Bilgi sayfaları** | Süreç adımları, belgeler ve boş formlar, takvim & iş günü hesaplayıcı, yönerge & SSS, KVKK aydınlatma metni, yapay zekânın ne yaptığını ve neyi yapmadığını anlatan sayfa (`/yapay-zeka`). |
 | **Değiştirilebilir YZ** | `rule` (yerel, ücretsiz) · `ollama` (kurum içi LLM) · `claude` (yalnızca sahte veriyle demo). Komisyon ayarlarından tek tıkla değişir; hata olursa otomatik olarak kural tabanlıya düşer. |
+| **Demo verisini sıfırlama** | Tanıtım kurulumunda **Komisyon › Ayarlar**'daki düğme bütün kayıtları silip demo verisini baştan kurar (sunumdan önce temiz başlangıç). Gerçek kayıt tutan kurulumda (`SEED_DEMO_DATA=false`) düğme görünmez, istek reddedilir. |
 
 ## Hızlı başlangıç
 
@@ -84,7 +85,7 @@ Kendi hesabınızda yayınlamak için:
 ## Testler
 
 ```powershell
-python -m pytest                         # 123 test: takvim, 28 + 15 kontrol, chatbot ve asistan değerlendirme seti, uçtan uca süreç, güvenlik, şema güncellemesi, YZ sağlayıcıları
+python -m pytest                         # 128 test: takvim, 28 + 15 kontrol, chatbot ve asistan değerlendirme seti, uçtan uca süreç, güvenlik, şema güncellemesi, YZ sağlayıcıları
 python scripts/poc_degerlendirme.py      # örnek belgelerle başarım tablosu (PoC)
 ```
 
@@ -134,6 +135,7 @@ Ayrıntılar: [docs/MIMARI.md](docs/MIMARI.md) · KVKK ve güvenlik: [docs/KVKK_
 Tüm ayarlar ortam değişkenleri veya `.env` dosyasıyla verilir; örnekler [.env.example](.env.example) içinde.
 Staj bürosu e-posta adresi, YZ sağlayıcısı ve danışman listesi webhook'u **Komisyon › Ayarlar** sayfasından değiştirilir.
 SMTP veya Telegram tanımlı değilse giden mesajlar `var/outbox/` klasörüne `.eml` / `.txt` olarak yazılır (demo için).
+Bu durumda ekranlar "gönderildi" demez: staj bürosu listesi hazırlanır, postanın gitmediği açıkça yazılır ve Excel elle indirilebilir.
 
 **Veritabanı şeması** [Alembic](https://alembic.sqlalchemy.org) ile sürümlenir. Uygulama her açılışta bekleyen güncellemeleri
 uygular; mevcut kayıtlar korunur. Modele yeni sütun/tablo eklediğinizde:

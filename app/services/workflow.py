@@ -192,7 +192,7 @@ def send_to_staj_burosu(db: Session, apps: list[Application], staff: User) -> Ba
     batch = Batch(recipient=recipient, excel_stored_name=stored, created_by_id=staff.id)
     db.add(batch)
     names = "\n".join(f"- {a.student.student_no} {a.student.full_name} ({a.company_name})" for a in apps)
-    notifications.send_email(
+    delivery = notifications.send_email(
         recipient,
         f"Staj sigorta girişi — {len(apps)} öğrenci",
         f"Sayın Staj Bürosu,\n\nAşağıdaki {len(apps)} öğrencinin staj evrakları komisyonumuzca onaylanmıştır. "
@@ -204,6 +204,7 @@ def send_to_staj_burosu(db: Session, apps: list[Application], staff: User) -> Ba
         a.batch = batch
         transition(db, a, S.STAJ_BUROSUNDA, staff)
     db.commit()
+    batch.delivery = delivery  # "smtp": posta gitti · "outbox": sunucu ayarlı değil, yalnızca dosyaya yazıldı
     return batch
 
 

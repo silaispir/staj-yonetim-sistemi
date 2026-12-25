@@ -127,6 +127,20 @@ def test_ekranlar_sirayi_ve_karari_gosterir(client: TestClient, staff_client: Te
     assert 'class="stamp stamp-ok"' in page and "Evrak onaylandı" in page
 
 
+def test_posta_sunucusu_yoksa_gonderildi_denmez(client: TestClient, staff_client: TestClient, db):
+    """E-posta sunucusu ayarlı değilken liste hazırlanır ama "gönderildi" denmez; ekranlar bunu açıkça söyler."""
+    register_student(client)
+    app_id = int(_submit(client, sd.application_form_pdf(FIELDS)).headers["location"].rsplit("/", 1)[1])
+    tok = csrf_of(staff_client, f"/komisyon/basvurular/{app_id}")
+    staff_client.post(f"/komisyon/basvurular/{app_id}/karar", data={"decision": "onay", "note": "", "csrf_token": tok})
+    staff_client.post("/komisyon/staj-burosu-gonder", data={"ids": [str(app_id)], "csrf_token": tok})
+    assert _status(db, app_id) == AppStatus.STAJ_BUROSUNDA
+    page = staff_client.get("/komisyon/gonderimler").text
+    assert "listesi hazırlandı, ancak" in page       # işlem sonrası uyarı: "gönderildi" denmez
+    assert "E-posta sunucusu ayarlı değil" in page  # sayfadaki kalıcı not
+    assert "E-posta sunucusu ayarlı değil" in staff_client.get("/komisyon/ayarlar").text
+
+
 def test_eksik_evrak_duzeltme_ve_itiraz(client, staff_client, db):
     register_student(client)
     r = _submit(client, sd.application_form_pdf(FIELDS, signatures=("ogrenci_imza", "firma_imza")))

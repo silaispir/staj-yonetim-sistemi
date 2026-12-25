@@ -2,6 +2,7 @@
 {% block title %}Gönderimler{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Staj bürosu gönderimleri</h1><p>Her gönderim tek Excel dosyası ve tek e-posta olarak yapılır.</p></div></div>
+{% if not mail_on %}<div class="alert alert-warning"><strong>E-posta sunucusu ayarlı değil.</strong> Aşağıdaki listeler hazırlandı ama alıcıya posta gönderilmedi. Excel dosyasını indirip kendiniz iletebilirsiniz.</div>{% endif %}
 <div class="card table-wrap">
   <table>
     <thead><tr><th>#</th><th>Tarih</th><th>Alıcı</th><th>Öğrenci</th><th></th></tr></thead>
